@@ -24,6 +24,8 @@ import {
   addBlog,
   deleteBlog,
   getBlog,
+  getPublishedBlogs,
+  getSingleBlog,
   updateBlog,
 } from "../controller/admin/blogController.js";
 import { getOrder } from "../controller/admin/orderController.js";
@@ -59,10 +61,17 @@ routes.delete("/admin/userDelete/:id", adminTokenVerify, deleteUser);
 routes.get("/admin/specificUser/:id", adminTokenVerify, specificUser);
 
 // ================= BLOG =================
+
+// Admin APIs
 routes.post("/admin/addblog", adminTokenVerify, addBlog);
-routes.get("/admin/getblog", getBlog);
+routes.get("/admin/getblog", adminTokenVerify, getBlog);
 routes.put("/admin/updateBlog/:id", adminTokenVerify, updateBlog);
 routes.delete("/admin/deleteBlog/:id", adminTokenVerify, deleteBlog);
+
+// Public APIs
+routes.get("/blogs", getPublishedBlogs);
+routes.get("/blogs/:id", getSingleBlog);
+
 
 // ================= ORDERS =================
 routes.get("/order/course", verifyToken, getOrder);

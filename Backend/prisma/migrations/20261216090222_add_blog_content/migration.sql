@@ -1,0 +1,8 @@
+-- CreateEnum
+CREATE TYPE "BlogStatus" AS ENUM ('DRAFT', 'PUBLISHED');
+
+-- AlterTable
+ALTER TABLE "Blog" ADD COLUMN     "content" TEXT NOT NULL DEFAULT '',
+ADD COLUMN     "image" TEXT,
+ADD COLUMN     "status" "BlogStatus" NOT NULL DEFAULT 'PUBLISHED',
+ADD COLUMN     "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP;
