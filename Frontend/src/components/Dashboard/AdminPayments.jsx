@@ -26,7 +26,7 @@ const AdminPayments = () => {
       <div className="max-w-7xl mx-auto">
         <h1 className="text-2xl font-bold mb-6 text-gray-800">All Payments</h1>
 
-        <div className="hidden md:block overflow-hidden bg-white rounded-2xl shadow-sm border border-gray-200">
+        <div className="hidden md:block overflow-hidden bg-white dark:bg-gray-900 rounded-2xl shadow-sm border border-gray-200">
           <table className="w-full text-left border-collapse">
             <thead className="bg-gray-50 border-b border-gray-200">
               <tr>
@@ -91,7 +91,7 @@ const AdminPayments = () => {
           {payments.map((p) => (
             <div
               key={p.id}
-              className="bg-white p-5 rounded-2xl shadow-sm border border-gray-100"
+              className="bg-white dark:bg-gray-900 p-5 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700"
             >
               <div className="flex justify-between items-start mb-3">
                 <div>
@@ -134,7 +134,7 @@ const AdminPayments = () => {
         </div>
 
         {payments.length === 0 && (
-          <div className="text-center py-20 bg-white rounded-2xl mt-4 border-2 border-dashed">
+          <div className="text-center py-20 bg-white dark:bg-gray-900 rounded-2xl mt-4 border-2 border-dashed">
             <p className="text-gray-400">No payment records found.</p>
           </div>
         )}

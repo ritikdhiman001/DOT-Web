@@ -14,9 +14,10 @@ const MandatoryCourse = ({
 }) => {
   const { addToCart, cart } = useCart();
   const navigate = useNavigate();
+  const { purchasedCourses } = useAuth();
+
   const [courses, setCourses] = useState([]);
   const [loading, setLoading] = useState(true);
-  const { purchasedCourses } = useAuth();
 
   useEffect(() => {
     const fetchCourses = async () => {
@@ -29,12 +30,14 @@ const MandatoryCourse = ({
         setLoading(false);
       }
     };
+
     fetchCourses();
   }, []);
 
   const isInCart = (courseId) => {
     return cart.some((item) => item.id === courseId);
   };
+
   const isPurchased = (courseId) => {
     return purchasedCourses.some((order) => order.courseId === courseId);
   };
@@ -54,79 +57,83 @@ const MandatoryCourse = ({
   }, [courses, search, filter]);
 
   return (
-    <div className="bg-[#F0F7FF] py-10 md:py-16">
-      <div className="text-center px-4 mb-6 md:mb-10">
-        <h1 className="text-black text-xl md:text-3xl font-bold leading-tight">
+    <section className="w-full min-w-0 overflow-hidden bg-gray-50 dark:bg-gray-950 px-4 sm:px-6 py-7 md:py-9 transition-colors duration-300">
+      {/* Heading */}
+      <div className="w-full max-w-4xl mx-auto text-center mb-7">
+        <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">
           {title}
         </h1>
+
         {description && (
-          <h3 className="text-gray-600 text-sm md:text-[22px] mt-2">
+          <p className="text-sm sm:text-base text-gray-600 dark:text-gray-400 mt-2">
             {description}
-          </h3>
+          </p>
         )}
       </div>
 
-      <section className="max-w-7xl mx-auto px-4 md:px-6">
+      {/* Courses */}
+      <div className="w-full max-w-7xl mx-auto">
         {loading ? (
           <CardSkeleton />
-        ) : (
-          <div className="grid gap-4 md:gap-8 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
-            {filteredCourses?.map((course) => {
+        ) : filteredCourses.length > 0 ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-5">
+            {filteredCourses.map((course) => {
               const itemExists = isInCart(course.id);
               const alreadyPurchased = isPurchased(course.id);
 
               return (
                 <div
                   key={course.id}
-                  className="bg-white rounded-2xl border border-gray-200 shadow-sm hover:shadow-md md:hover:scale-[1.03] transition-all duration-300 overflow-hidden flex flex-col"
+                  className="min-w-0 bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 shadow-sm hover:shadow-md hover:border-blue-300 dark:hover:border-blue-700 transition-all duration-300 overflow-hidden flex flex-col"
                 >
-                  <div className="relative h-48 md:h-56 w-full">
+                  {/* Course Image */}
+                  <div className="relative w-full h-40 sm:h-44 overflow-hidden bg-gray-100 dark:bg-gray-800">
                     <img
                       src={course.image}
                       alt={course.title}
-                      className="w-full  aspect-video object-cover"
-                      onError={(e) =>
-                        (e.target.src = "https://via.placeholder.com/400x200")
-                      }
+                      loading="lazy"
+                      className="w-full h-full object-cover"
+                      onError={(e) => {
+                        e.currentTarget.src =
+                          "https://via.placeholder.com/400x200";
+                      }}
                     />
                   </div>
 
-                  <div className="p-4 md:p-6 flex flex-col grow">
-                    <h3 className="font-bold text-base md:text-xl text-gray-800 line-clamp-2">
+                  {/* Course Details */}
+                  <div className="p-4 flex flex-col flex-1">
+                    <h3 className="font-bold text-base sm:text-lg text-gray-900 dark:text-white line-clamp-2">
                       {course.title}
                     </h3>
 
-                    <p className="text-gray-500 mt-2 text-xs md:text-sm line-clamp-3 grow">
+                    <p className="text-gray-600 dark:text-gray-400 mt-2 text-sm leading-relaxed line-clamp-3 flex-1">
                       {course.description}
                     </p>
 
-                    <div className="mt-4 pt-4 border-t border-gray-100">
+                    {/* Price and Button */}
+                    <div className="mt-4 pt-3 border-t border-gray-200 dark:border-gray-700">
                       <div className="flex justify-between items-center mb-3">
-                        <span className="text-xs font-semibold text-gray-400 uppercase tracking-wider">
+                        <span className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                           Price
                         </span>
-                        <h2 className="text-lg md:text-2xl font-black">
+
+                        <h2 className="text-lg sm:text-xl font-bold text-gray-900 dark:text-white">
                           {course.type === "Free" ? "Free" : `$${course.price}`}
                         </h2>
                       </div>
 
                       <button
+                        type="button"
                         onClick={() => {
                           if (alreadyPurchased) {
-                            navigate("/course/${course.id}");
+                            navigate(`/course/${course.id}`);
                           } else if (itemExists) {
                             navigate("/cart");
                           } else {
                             addToCart(course);
                           }
                         }}
-                        className={`w-full text-white py-2.5 rounded-xl active:scale-95 transition-all font-bold text-sm md:text-base cursor-pointer shadow-lg ${
-                          alreadyPurchased
-                            ? "bg-blue-800 hover:bg-blue-900 text-white"
-                            : itemExists
-                              ? "bg-blue-800 hover:bg-blue-900 text-white"
-                              : "bg-blue-800 hover:bg-blue-900 text-white"
-                        } `}
+                        className="w-full bg-blue-800 hover:bg-blue-900 dark:bg-blue-700 dark:hover:bg-blue-600 text-white py-2.5 rounded-lg active:scale-[0.98] transition-all font-semibold text-sm cursor-pointer"
                       >
                         {alreadyPurchased
                           ? "Start Learning"
@@ -140,9 +147,15 @@ const MandatoryCourse = ({
               );
             })}
           </div>
+        ) : (
+          <div className="text-center py-10">
+            <p className="text-gray-600 dark:text-gray-400 text-sm sm:text-base">
+              No courses found.
+            </p>
+          </div>
         )}
-      </section>
-    </div>
+      </div>
+    </section>
   );
 };
 

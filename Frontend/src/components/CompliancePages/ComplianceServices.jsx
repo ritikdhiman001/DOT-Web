@@ -1,47 +1,60 @@
 import React from "react";
 
-const ComplianceServices = () => {
-  const data = [
-    {
-      title: "UCR Filing",
-      description:
-        "The Unified Carrier Registration (UCR) is an annual federal requirement for most interstate motor carriers. We'll handle the paperwork to keep you compliant and on the road.",
-    },
-    {
-      title: "Biennial Update (MCS-150)",
-      description:
-        "The FMCSA requires all regulated entities to update their information every two years. Let us manage your MCS-150 form to ensure your DOT number remains active.",
-    },
-  ];
+const data = [
+  {
+    title: "UCR Filing",
+    description:
+      "The Unified Carrier Registration (UCR) is an annual federal requirement for most interstate motor carriers. We'll handle the paperwork to keep you compliant and on the road.",
+  },
+  {
+    title: "Biennial Update (MCS-150)",
+    description:
+      "The FMCSA requires all regulated entities to update their information every two years. Let us manage your MCS-150 form to ensure your DOT number remains active.",
+  },
+];
 
+const ComplianceServices = () => {
   return (
-    <section className="py-12 bg-white">
-      <div className="px-6 mb-10 text-center">
-        <h1 className="text-xl font-bold text-gray-900 md:text-3xl">
+    <section className="w-full min-w-0 overflow-hidden bg-gray-50 dark:bg-gray-950 px-4 sm:px-6 py-7 md:py-9">
+      {/* Heading */}
+      <div className="w-full max-w-4xl mx-auto text-center mb-7">
+        <span className="inline-block text-blue-600 dark:text-blue-400 font-semibold text-xs sm:text-sm uppercase tracking-wider mb-1">
+          Our Solutions
+        </span>
+
+        <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white mb-2">
           Compliance Services
         </h1>
-        <p className="mt-2 text-sm text-gray-600 md:text-lg max-w-2xl mx-auto">
+
+        <p className="text-sm sm:text-base text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">
           Beyond training, we offer services to keep your operations running
           smoothly.
         </p>
       </div>
 
-      <div className="grid grid-cols-1 gap-6 px-6 mx-auto lg:grid-cols-2 max-w-6xl">
-        {data.map((item, idx) => (
+      {/* Service Cards */}
+      <div className="w-full max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-4">
+        {data.map((item, index) => (
           <div
-            key={idx}
-            className="flex flex-col justify-between p-8 bg-[#F0F7FF] rounded-3xl border-2 border-transparent hover:border-black transition-all duration-300 md:hover:scale-[1.02] shadow-sm"
+            key={item.title}
+            style={{ animationDelay: `${index * 0.2}s` }}
+            className="fade-up flex flex-col min-w-0 p-5 sm:p-6 bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 hover:border-blue-500 dark:hover:border-blue-500 shadow-sm transition-all duration-300"
           >
-            <div className="text-center">
-              <h2 className="text-lg font-bold md:text-2xl mb-4">
+            <div className="text-center flex-1">
+              <h2 className="text-lg sm:text-xl font-bold text-gray-900 dark:text-white mb-2">
                 {item.title}
               </h2>
-              <p className="mb-8 text-sm leading-relaxed text-gray-700 md:text-base">
+
+              <p className="text-sm leading-relaxed text-gray-600 dark:text-gray-400 mb-5">
                 {item.description}
               </p>
             </div>
 
-            <button className="w-full bg-blue-800 text-white px-6 py-3 rounded-xl font-semibold opacity-80 cursor-not-allowed text-sm md:text-base">
+            <button
+              type="button"
+              disabled
+              className="w-full bg-blue-600/10 dark:bg-blue-500/10 text-blue-700 dark:text-blue-400 border border-blue-200 dark:border-blue-900 px-4 py-2.5 rounded-lg font-semibold cursor-not-allowed text-sm"
+            >
               Coming Soon
             </button>
           </div>

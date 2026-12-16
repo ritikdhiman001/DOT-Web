@@ -83,7 +83,7 @@ const AddCourseModal = ({ close, refresh }) => {
     <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-100 p-4">
       <div className="absolute inset-0" onClick={close}></div>
 
-      <div className="bg-white w-full max-w-md rounded-2xl shadow-2xl relative overflow-hidden animate-in fade-in zoom-in duration-200">
+      <div className="bg-white dark:bg-gray-900 w-full max-w-md rounded-2xl shadow-2xl relative overflow-hidden animate-in fade-in zoom-in duration-200">
         <div className="flex justify-between items-center p-5 border-b">
           <h2 className="text-xl font-bold text-gray-800">Add New Course</h2>
           <button
@@ -122,7 +122,7 @@ const AddCourseModal = ({ close, refresh }) => {
               </div>
             )}
             {uploading && (
-              <div className="absolute inset-0 bg-white/80 flex items-center justify-center">
+              <div className="absolute inset-0 bg-white dark:bg-gray-900/80 flex items-center justify-center">
                 <Loader2 className="animate-spin text-blue-600" size={32} />
               </div>
             )}
@@ -136,7 +136,7 @@ const AddCourseModal = ({ close, refresh }) => {
           />
 
           <div className="space-y-1">
-            <label className="text-sm font-semibold text-gray-700">
+            <label className="text-sm font-semibold text-gray-700 dark:text-gray-200">
               Course Title
             </label>
             <input
@@ -147,7 +147,7 @@ const AddCourseModal = ({ close, refresh }) => {
           </div>
 
           <div className="space-y-1">
-            <label className="text-sm font-semibold text-gray-700">
+            <label className="text-sm font-semibold text-gray-700 dark:text-gray-200">
               Description
             </label>
             <textarea
@@ -162,11 +162,11 @@ const AddCourseModal = ({ close, refresh }) => {
 
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-1">
-              <label className="text-sm font-semibold text-gray-700">
+              <label className="text-sm font-semibold text-gray-700 dark:text-gray-200">
                 Type
               </label>
               <select
-                className="w-full border border-gray-300 p-2.5 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none bg-white"
+                className="w-full border border-gray-300 p-2.5 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none bg-white dark:bg-gray-900"
                 onChange={(e) => setForm({ ...form, type: e.target.value })}
               >
                 <option value="FREE">Free</option>
@@ -175,7 +175,7 @@ const AddCourseModal = ({ close, refresh }) => {
             </div>
 
             <div className="space-y-1">
-              <label className="text-sm font-semibold text-gray-700">
+              <label className="text-sm font-semibold text-gray-700 dark:text-gray-200">
                 Price ($)
               </label>
               <input
@@ -192,7 +192,7 @@ const AddCourseModal = ({ close, refresh }) => {
             <button
               type="button"
               onClick={close}
-              className="flex-1 px-4 py-2.5 border border-gray-300 text-gray-700 rounded-lg font-semibold hover:bg-gray-50 transition-colors"
+              className="flex-1 px-4 py-2.5 border border-gray-300 text-gray-700 dark:text-gray-200 rounded-lg font-semibold hover:bg-gray-50 transition-colors"
             >
               Cancel
             </button>

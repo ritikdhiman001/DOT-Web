@@ -85,7 +85,7 @@ const UserManagement = () => {
         </span>
       </div>
 
-      <div className="hidden md:block overflow-hidden bg-white rounded-xl shadow-md border border-gray-200">
+      <div className="hidden md:block overflow-hidden bg-white dark:bg-gray-900 rounded-xl shadow-md border border-gray-200">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead className="bg-gray-50 border-b border-gray-200">
@@ -118,15 +118,15 @@ const UserManagement = () => {
                   </td>
                   <td
                     onClick={() => fetchUserWithOrders(user.id)}
-                    className="p-4 text-sm text-gray-700 cursor-pointer hover:underline"
+                    className="p-4 text-sm text-gray-700 dark:text-gray-200 cursor-pointer hover:underline"
                   >
                     {user.firstName} {user.lastName}
                     <div className="text-xs text-gray-400 mt-0.5">
                       {user.phone}
                     </div>
                   </td>
-                  <td className="p-4 text-sm text-gray-700">{user.email}</td>
-                  <td className="p-4 text-sm text-gray-700">
+                  <td className="p-4 text-sm text-gray-700 dark:text-gray-200">{user.email}</td>
+                  <td className="p-4 text-sm text-gray-700 dark:text-gray-200">
                     {user.companyName || "—"}
                   </td>
                   <td className="p-4">
@@ -160,7 +160,7 @@ const UserManagement = () => {
         {users.map((user) => (
           <div
             key={user.id}
-            className="bg-white p-4 rounded-xl shadow-sm border border-gray-200"
+            className="bg-white dark:bg-gray-900 p-4 rounded-xl shadow-sm border border-gray-200"
           >
             <div className="flex justify-between items-start mb-2">
               <div>
@@ -213,7 +213,7 @@ const UserManagement = () => {
           {/* 1. Changed w-125 to w-full max-w-md for responsiveness.
       2. Added p-4 to the overlay to prevent the modal from touching screen edges. 
     */}
-          <div className="bg-white w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl p-4 sm:p-6 shadow-xl">
+          <div className="bg-white dark:bg-gray-900 w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl p-4 sm:p-6 shadow-xl">
             <h3 className="text-lg font-bold mb-4">Purchased Courses</h3>
 
             {selectedUserOrders.length === 0 ? (
@@ -248,7 +248,7 @@ const UserManagement = () => {
               </div>
             )}
 
-            <div className="flex justify-center sticky bottom-0 bg-white pt-4">
+            <div className="flex justify-center sticky bottom-0 bg-white dark:bg-gray-900 pt-4">
               <button
                 onClick={() => setOpenOrdersModel(false)}
                 className="w-full sm:w-auto px-8 py-2.5 bg-red-500 hover:bg-red-600 text-white font-medium rounded-xl transition-colors cursor-pointer"

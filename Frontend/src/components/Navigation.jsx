@@ -10,13 +10,15 @@ import AdminLayout from "./Dashboard/AdminLayout";
 import Dashboard from "./Dashboard/Dashboard";
 import UserManagement from "./Dashboard/UserManagement";
 import CourseManagement from "./Dashboard/CourseManagement";
-import BlogPage from "./Dashboard/BlogPage";
 import Navbar from "./Navbar-Footer/Navbar";
 import Footer from "./Navbar-Footer/Footer";
 import CoursesPage from "./Courses/CoursesPage";
 import CartPage from "./Courses/CartPage";
 import PurchasesCourse from "./Courses/PurchasesCourse";
 import AdminPayments from "./Dashboard/AdminPayments";
+import TermsCondtionPage from "./TermsConditonsPrivacyPages/TermsConditonPage";
+import BlogPage from "./BlogPage/Admin/BlogPage";
+import BlogDetails from "./BlogPage/Public/BlogDetails";
 
 const UserLayout = () => (
   <>
@@ -32,11 +34,12 @@ const Navigation = () => {
       <Route element={<UserLayout />}>
         <Route path="/" element={<HeroPage />} />
         <Route path="/courses" element={<CoursesPage />} />
-
         <Route path="/contact" element={<ContactPage />} />
         <Route path="/insights" element={<InsightsHome />} />
+        <Route path="/insights/:id" element={<BlogDetails />} />
         <Route path="/purchasescourse" element={<PurchasesCourse />} />
         <Route path="/cart" element={<CartPage />} />
+        <Route path="/terms" element={<TermsCondtionPage />} />
       </Route>
 
       <Route path="/login" element={<Login />} />
@@ -58,14 +61,16 @@ const Navigation = () => {
       <Route
         path="*"
         element={
-          <div className="h-screen flex flex-col items-center justify-center bg-gray-50">
-            <h1 className="text-9xl font-black text-gray-200">404</h1>
-            <p className="text-2xl font-bold text-gray-800 -mt-8">
+          <div className="h-screen flex flex-col items-center justify-center bg-gray-50 dark:bg-gray-950">
+            <h1 className="text-9xl font-black text-gray-200 dark:text-gray-700">
+              404
+            </h1>
+            <p className="text-2xl font-bold text-gray-800 dark:text-gray-200 -mt-8">
               Page Not Found
             </p>
             <button
               onClick={() => (window.location.href = "/")}
-              className="mt-6 px-6 py-2 bg-blue-600 text-white rounded-lg font-semibold"
+              className="mt-6 px-6 py-2 bg-blue-600 text-white rounded-lg font-semibold cursor-pointer"
             >
               Go to Home
             </button>

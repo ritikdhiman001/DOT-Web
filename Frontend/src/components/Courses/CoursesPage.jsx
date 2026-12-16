@@ -8,7 +8,7 @@ const CoursesPage = () => {
   const [filter, setFilter] = useState("All");
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-white dark:bg-gray-900">
       <section className="relative min-h-[60vh] md:h-screen">
         <img
           src="https://res.cloudinary.com/dpqggtyjw/image/upload/v1769586421/CoursesHeroBG_laijac.png"
@@ -28,7 +28,7 @@ const CoursesPage = () => {
               compliant and your team confident in DOT regulations.
             </p>
 
-            <div className="mt-10 flex items-center w-full max-w-md md:max-w-2xl bg-white rounded-full shadow-lg overflow-hidden">
+            <div className="mt-10 flex items-center w-full max-w-md md:max-w-2xl bg-white dark:bg-gray-900 rounded-full shadow-lg overflow-hidden">
               <div className="pl-4 text-gray-400">
                 <Search className="w-5 h-5" />
               </div>

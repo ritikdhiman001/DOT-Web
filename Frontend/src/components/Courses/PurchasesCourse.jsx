@@ -47,7 +47,7 @@ const PurchasesCourse = () => {
         {courses.map((course) => (
           <div
             key={course.id}
-            className="group flex flex-col bg-white rounded-3xl border border-gray-100 hover:border-black hover:scale-102 transition-transform overflow-hidden"
+            className="group flex flex-col bg-white dark:bg-gray-900 rounded-3xl border border-gray-200 dark:border-gray-700 hover:border-black hover:scale-102 transition-transform overflow-hidden"
           >
             <div className="relative aspect-video w-full overflow-hidden">
               <img

@@ -120,7 +120,7 @@ const CartPage = () => {
         <div className="flex items-center gap-3 md:gap-4 mb-6 md:mb-10">
           <Link
             to="/courses"
-            className="p-2 bg-white rounded-full shadow-sm hover:text-blue-900 transition-all"
+            className="p-2 bg-white dark:bg-gray-900 rounded-full shadow-sm hover:text-blue-900 dark:text-blue-300 transition-all"
           >
             <IoArrowBack size={20} className="md:w-6 md:h-6" />
           </Link>
@@ -137,7 +137,7 @@ const CartPage = () => {
             {cart.map((item) => (
               <div
                 key={item.id}
-                className="bg-white border-none rounded-2xl p-4 md:p-6 shadow-sm hover:shadow-md transition-shadow flex flex-col sm:flex-row items-center gap-4 md:gap-6"
+                className="bg-white dark:bg-gray-900 border-none rounded-2xl p-4 md:p-6 shadow-sm hover:shadow-md transition-shadow flex flex-col sm:flex-row items-center gap-4 md:gap-6"
               >
                 <img
                   src={item.image}
@@ -155,7 +155,7 @@ const CartPage = () => {
                 </div>
 
                 <div className="flex items-center justify-between sm:justify-end w-full sm:w-auto gap-4 md:gap-8">
-                  <div className="flex items-center gap-3 bg-gray-50 px-3 py-2 rounded-xl border border-gray-100">
+                  <div className="flex items-center gap-3 bg-gray-50 px-3 py-2 rounded-xl border border-gray-200 dark:border-gray-700">
                     <button
                       onClick={() => {
                         if (item.quantity > 1) {
@@ -177,7 +177,7 @@ const CartPage = () => {
                     </span>
                     <button
                       onClick={() => addToCart(item)}
-                      className="text-gray-600 hover:text-blue-900 transition-colors"
+                      className="text-gray-600 hover:text-blue-900 dark:text-blue-300 transition-colors"
                     >
                       <IoAdd size={18} />
                     </button>
@@ -197,7 +197,7 @@ const CartPage = () => {
           </div>
 
           <div className="lg:col-span-1">
-            <div className="bg-white rounded-3xl p-6 md:p-8 shadow-xl border border-gray-100 lg:sticky lg:top-28">
+            <div className="bg-white dark:bg-gray-900 rounded-3xl p-6 md:p-8 shadow-xl border border-gray-200 dark:border-gray-700 lg:sticky lg:top-28">
               <h2 className="text-xl md:text-2xl font-bold mb-6 text-gray-900">
                 Order Summary
               </h2>
@@ -212,7 +212,7 @@ const CartPage = () => {
                   <span className="text-base md:text-lg font-bold text-gray-800">
                     Total Amount
                   </span>
-                  <span className="text-2xl md:text-3xl font-black text-blue-900">
+                  <span className="text-2xl md:text-3xl font-black text-blue-900 dark:text-blue-300">
                     ${total.toFixed(2)}
                   </span>
                 </div>

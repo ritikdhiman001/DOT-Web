@@ -4,14 +4,16 @@ import { IoCart, IoMenu, IoClose } from "react-icons/io5";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
 import { IoPersonCircle } from "react-icons/io5";
+import ThemeToggle from "@/utils/ThemeToggle";
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
   const { cart } = useCart();
   const { isAuthorization, logout } = useAuth();
   const cartCount = cart.reduce((total, item) => total + item.quantity, 0);
+
   return (
-    <nav className="absolute top-0 left-0 w-full z-50 bg-white rounded-b-3xl shadow-sm">
+    <nav className="absolute top-0 left-0 w-full z-50 bg-white dark:bg-gray-900 rounded-b-3xl shadow-sm">
       <div className="flex justify-between items-center px-4 md:px-10 h-18 md:h-25">
         <Link to="/" className="shrink-0">
           <img
@@ -21,45 +23,56 @@ const Navbar = () => {
           />
         </Link>
 
-        <div className="hidden md:flex gap-10 border border-gray-100 px-6 py-3 rounded-full font-medium">
-          <Link to="/" className="hover:text-blue-900 transition-colors">
+        <div className="hidden md:flex gap-10 border border-gray-200 dark:border-gray-700 px-6 py-3 rounded-full font-medium">
+          <Link
+            to="/"
+            className="text-gray-800 dark:text-gray-200 hover:text-blue-900 dark:hover:text-blue-400 transition-colors"
+          >
             Home
           </Link>
-          <Link to="/courses" className="hover:text-blue-900 transition-colors">
+          <Link
+            to="/courses"
+            className="text-gray-800 dark:text-gray-200 hover:text-blue-900 dark:hover:text-blue-400 transition-colors"
+          >
             Courses
           </Link>
           <Link
             to="/insights"
-            className="hover:text-blue-900 transition-colors"
+            className="text-gray-800 dark:text-gray-200 hover:text-blue-900 dark:hover:text-blue-400 transition-colors"
           >
             Insight
           </Link>
-          <Link to="/contact" className="hover:text-blue-900 transition-colors">
+          <Link
+            to="/contact"
+            className="text-gray-800 dark:text-gray-200 hover:text-blue-900 dark:hover:text-blue-400 transition-colors"
+          >
             Contact
           </Link>
         </div>
 
         <div className="hidden md:flex items-center gap-4">
+          <ThemeToggle />
           <Link to="/cart" className="relative p-2">
-            <IoCart className="text-2xl cursor-pointer text-blue-900" />
+            <IoCart className="text-2xl cursor-pointer text-blue-900 dark:text-blue-300" />
             {cartCount > 0 && (
               <span className="absolute -top-1 -right-2 bg-red-600 text-white text-[10px] font-bold rounded-full px-2 py-1">
                 {cartCount}
               </span>
             )}
           </Link>
+
           {isAuthorization ? (
             <div className="relative group py-2">
-              <IoPersonCircle className="text-3xl text-blue-900 cursor-pointer" />
+              <IoPersonCircle className="text-3xl text-blue-900 dark:text-blue-300 cursor-pointer" />
               <div
-                className="absolute right-0 mt-2 w-40 bg-white text-black rounded-xl 
-                    opacity-0 invisible group-hover:opacity-100 group-hover:visible 
+                className="absolute right-0 mt-2 w-40 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 rounded-xl border border-gray-200 dark:border-gray-700
+                    opacity-0 invisible group-hover:opacity-100 group-hover:visible
                     transition-all duration-300 ease-in-out shadow-lg z-50"
               >
                 <div className="flex flex-col p-2">
                   <Link
                     to="/purchasescourse"
-                    className="block w-full px-4 py-2 text-sm rounded-lg hover:bg-gray-100 hover:text-black transition"
+                    className="block w-full px-4 py-2 text-sm rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition"
                   >
                     My Course
                   </Link>
@@ -77,13 +90,13 @@ const Navbar = () => {
             <>
               <Link
                 to="/login"
-                className="bg-blue-900 text-white px-5 py-2 rounded-full"
+                className="bg-blue-900 dark:bg-blue-700 hover:bg-blue-950 dark:hover:bg-blue-600 text-white px-5 py-2 rounded-full transition-colors"
               >
                 Login
               </Link>
               <Link
                 to="/register"
-                className="bg-blue-900 text-white px-5 py-2 rounded-full"
+                className="bg-blue-900 dark:bg-blue-700 hover:bg-blue-950 dark:hover:bg-blue-600 text-white px-5 py-2 rounded-full transition-colors"
               >
                 Register
               </Link>
@@ -92,8 +105,9 @@ const Navbar = () => {
         </div>
 
         <div className="md:hidden flex items-center gap-4">
+          <ThemeToggle />
           <Link to="/cart" className="relative p-2">
-            <IoCart className="text-2xl cursor-pointer text-blue-900" />
+            <IoCart className="text-2xl cursor-pointer text-blue-900 dark:text-blue-300" />
             {cartCount > 0 && (
               <span className="absolute -top-1 -right-2 bg-red-600 text-white text-[10px] font-bold rounded-full px-2 py-1">
                 {cartCount}
@@ -101,7 +115,7 @@ const Navbar = () => {
             )}
           </Link>
           <button
-            className="text-3xl text-blue-900 outline-none"
+            className="text-3xl text-blue-900 dark:text-blue-300 outline-none"
             onClick={() => setIsOpen(!isOpen)}
           >
             {isOpen ? <IoClose /> : <IoMenu />}
@@ -110,31 +124,31 @@ const Navbar = () => {
       </div>
 
       {isOpen && (
-        <div className="md:hidden bg-white px-6 pb-8 pt-2 rounded-b-3xl shadow-xl flex flex-col gap-1 w-full left-0 animate-in fade-in slide-in-from-top-2 duration-300">
+        <div className="md:hidden bg-white dark:bg-gray-900 px-6 pb-8 pt-2 rounded-b-3xl shadow-xl flex flex-col gap-1 w-full left-0 animate-in fade-in slide-in-from-top-2 duration-300">
           <Link
             to="/"
-            className="border-b border-gray-50 py-3 text-gray-700 font-medium"
+            className="border-b border-gray-100 dark:border-gray-700 py-3 text-gray-700 dark:text-gray-200 font-medium"
             onClick={() => setIsOpen(false)}
           >
             Home
           </Link>
           <Link
             to="/courses"
-            className="border-b border-gray-50 py-3 text-gray-700 font-medium"
+            className="border-b border-gray-100 dark:border-gray-700 py-3 text-gray-700 dark:text-gray-200 font-medium"
             onClick={() => setIsOpen(false)}
           >
             Courses
           </Link>
           <Link
             to="/insights"
-            className="border-b border-gray-50 py-3 text-gray-700 font-medium"
+            className="border-b border-gray-100 dark:border-gray-700 py-3 text-gray-700 dark:text-gray-200 font-medium"
             onClick={() => setIsOpen(false)}
           >
             Insight
           </Link>
           <Link
             to="/contact"
-            className="border-b border-gray-50 py-3 text-gray-700 font-medium"
+            className="border-b border-gray-100 dark:border-gray-700 py-3 text-gray-700 dark:text-gray-200 font-medium"
             onClick={() => setIsOpen(false)}
           >
             Contact
@@ -146,7 +160,7 @@ const Navbar = () => {
                 <Link
                   to="/purchasescourse"
                   onClick={() => setIsOpen(false)}
-                  className="bg-blue-100 text-blue-900 px-4 py-3 rounded-2xl font-bold text-center"
+                  className="bg-blue-100 dark:bg-blue-900/40 text-blue-900 dark:text-blue-300 px-4 py-3 rounded-2xl font-bold text-center"
                 >
                   My Course
                 </Link>
@@ -156,7 +170,7 @@ const Navbar = () => {
                     logout();
                     setIsOpen(false);
                   }}
-                  className="bg-red-100 text-red-600 px-4 py-3 rounded-2xl font-bold"
+                  className="bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 px-4 py-3 rounded-2xl font-bold"
                 >
                   Logout
                 </button>
@@ -166,7 +180,7 @@ const Navbar = () => {
                 <Link
                   to="/login"
                   onClick={() => setIsOpen(false)}
-                  className="bg-blue-900 text-white px-4 py-3 rounded-2xl text-center"
+                  className="bg-blue-900 dark:bg-blue-700 text-white px-4 py-3 rounded-2xl text-center"
                 >
                   Login
                 </Link>
@@ -174,7 +188,7 @@ const Navbar = () => {
                 <Link
                   to="/register"
                   onClick={() => setIsOpen(false)}
-                  className="bg-blue-900 text-white px-4 py-3 rounded-2xl text-center"
+                  className="bg-blue-900 dark:bg-blue-700 text-white px-4 py-3 rounded-2xl text-center"
                 >
                   Register
                 </Link>

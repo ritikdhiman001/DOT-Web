@@ -81,7 +81,7 @@ const CourseManagement = () => {
         <div className="flex w-full sm:w-auto gap-2">
           <button
             onClick={fetchCourses}
-            className="p-3 text-gray-500 hover:bg-gray-100 rounded-xl transition-all border border-gray-100"
+            className="p-3 text-gray-500 hover:bg-gray-100 rounded-xl transition-all border border-gray-200 dark:border-gray-700"
             title="Refresh Data"
           >
             <RefreshCcw size={20} className={loading ? "animate-spin" : ""} />

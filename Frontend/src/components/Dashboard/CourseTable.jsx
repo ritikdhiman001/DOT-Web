@@ -34,7 +34,7 @@ const CourseTable = ({ courses, onDelete, onEdit, loading }) => {
 
   if (!courses || courses.length === 0) {
     return (
-      <div className="text-center py-12 bg-white rounded-xl border-2 border-dashed">
+      <div className="text-center py-12 bg-white dark:bg-gray-900 rounded-xl border-2 border-dashed">
         <p className="text-gray-500">No courses found</p>
       </div>
     );
@@ -42,7 +42,7 @@ const CourseTable = ({ courses, onDelete, onEdit, loading }) => {
 
   return (
     <div className="w-full">
-      <div className="hidden md:block overflow-hidden bg-white rounded-xl shadow-sm border border-gray-200">
+      <div className="hidden md:block overflow-hidden bg-white dark:bg-gray-900 rounded-xl shadow-sm border border-gray-200">
         <table className="w-full text-left border-collapse">
           <thead className="bg-gray-50 border-b border-gray-200">
             <tr>
@@ -130,7 +130,7 @@ const CourseTable = ({ courses, onDelete, onEdit, loading }) => {
         {courses.map((course, index) => (
           <div
             key={course.id}
-            className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden"
+            className="bg-white dark:bg-gray-900 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden"
           >
             <div className="p-4">
               <div className="flex gap-4">
@@ -139,7 +139,7 @@ const CourseTable = ({ courses, onDelete, onEdit, loading }) => {
                   <img
                     src={course.image}
                     alt={course.title}
-                    className="w-full h-full object-cover rounded-xl border border-gray-100"
+                    className="w-full h-full object-cover rounded-xl border border-gray-200 dark:border-gray-700"
                     onError={(e) =>
                       (e.target.src = "https://via.placeholder.com/150")
                     }
@@ -176,7 +176,7 @@ const CourseTable = ({ courses, onDelete, onEdit, loading }) => {
               </div>
 
               {/* Action Buttons */}
-              <div className="flex gap-3 mt-4 pt-3 border-t border-gray-50">
+              <div className="flex gap-3 mt-4 pt-3 border-t border-gray-100 dark:border-gray-700">
                 <button
                   onClick={() => onEdit(course)}
                   className="flex-1 flex items-center justify-center gap-2 py-2.5 bg-blue-600 text-white rounded-xl font-bold text-sm active:scale-95 transition-transform cursor-pointer shadow-sm shadow-blue-200"
@@ -197,7 +197,7 @@ const CourseTable = ({ courses, onDelete, onEdit, loading }) => {
       </div>
       {openModel && (
         <div className="fixed inset-0 bg-black/40 flex justify-center items-center z-50">
-          <div className="bg-white w-150 max-h-[80vh] overflow-y-auto rounded-xl p-6">
+          <div className="bg-white dark:bg-gray-900 w-150 max-h-[80vh] overflow-y-auto rounded-xl p-6">
             <h3 className="text-lg font-bold mb-4">
               {" "}
               Users Who Purchased This Course

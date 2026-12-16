@@ -89,7 +89,7 @@ const EditCourse = ({ course, close, setCourses }) => {
     <div className="fixed inset-0 z-110 bg-black/60 backdrop-blur-sm flex justify-center items-center p-4">
       <div className="absolute inset-0" onClick={close}></div>
 
-      <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden animate-in fade-in zoom-in duration-200">
+      <div className="relative bg-white dark:bg-gray-900 rounded-2xl shadow-2xl w-full max-w-md overflow-hidden animate-in fade-in zoom-in duration-200">
         <div className="flex justify-between items-center p-5 border-b">
           <h3 className="text-xl font-bold text-gray-800">Edit Course</h3>
           <button
@@ -102,7 +102,7 @@ const EditCourse = ({ course, close, setCourses }) => {
 
         <div className="p-6 max-h-[85vh] overflow-y-auto">
           <div className="mb-6 text-center">
-            <label className="block text-sm font-semibold text-gray-700 mb-2 text-left">
+            <label className="block text-sm font-semibold text-gray-700 dark:text-gray-200 mb-2 text-left">
               Course Cover Image
             </label>
             <div
@@ -127,7 +127,7 @@ const EditCourse = ({ course, close, setCourses }) => {
                 </div>
               )}
               {uploading && (
-                <div className="absolute inset-0 bg-white/80 flex items-center justify-center">
+                <div className="absolute inset-0 bg-white dark:bg-gray-900/80 flex items-center justify-center">
                   <div className="w-6 h-6 border-2 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
                 </div>
               )}
@@ -143,7 +143,7 @@ const EditCourse = ({ course, close, setCourses }) => {
 
           <div className="space-y-4">
             <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-1">
+              <label className="block text-sm font-semibold text-gray-700 dark:text-gray-200 mb-1">
                 Course Title
               </label>
               <input
@@ -157,14 +157,14 @@ const EditCourse = ({ course, close, setCourses }) => {
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-1">
+                <label className="block text-sm font-semibold text-gray-700 dark:text-gray-200 mb-1">
                   Type
                 </label>
                 <select
                   name="type"
                   value={formData.type}
                   onChange={handleChange}
-                  className="w-full p-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none bg-white transition-all"
+                  className="w-full p-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none bg-white dark:bg-gray-900 transition-all"
                 >
                   <option value="">Select Type</option>
                   <option value="Free">Free</option>
@@ -173,7 +173,7 @@ const EditCourse = ({ course, close, setCourses }) => {
               </div>
 
               <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-1">
+                <label className="block text-sm font-semibold text-gray-700 dark:text-gray-200 mb-1">
                   Price ($)
                 </label>
                 <input

@@ -62,7 +62,7 @@ const EditUserModal = ({ user, close, refresh }) => {
         onClick={close}
       ></div>
 
-      <div className="relative bg-white rounded-3xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col animate-in zoom-in-95 duration-200">
+      <div className="relative bg-white dark:bg-gray-900 rounded-3xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col animate-in zoom-in-95 duration-200">
         <div className="flex justify-between items-center p-6 border-b">
           <div className="flex items-center gap-3">
             <div className="p-2 bg-blue-50 text-blue-600 rounded-lg">
@@ -86,7 +86,7 @@ const EditUserModal = ({ user, close, refresh }) => {
         <div className="p-6 overflow-y-auto max-h-[70vh]">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
             <div className="flex flex-col gap-1.5">
-              <label className="text-sm font-bold text-gray-700 ml-1">
+              <label className="text-sm font-bold text-gray-700 dark:text-gray-200 ml-1">
                 First Name
               </label>
               <input
@@ -94,11 +94,11 @@ const EditUserModal = ({ user, close, refresh }) => {
                 value={formData.firstName}
                 onChange={handleChange}
                 placeholder="First Name"
-                className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:bg-white outline-none transition-all text-gray-800"
+                className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:bg-white dark:bg-gray-900 outline-none transition-all text-gray-800"
               />
             </div>
             <div className="flex flex-col gap-1.5">
-              <label className="text-sm font-bold text-gray-700 ml-1">
+              <label className="text-sm font-bold text-gray-700 dark:text-gray-200 ml-1">
                 Last Name
               </label>
               <input
@@ -106,12 +106,12 @@ const EditUserModal = ({ user, close, refresh }) => {
                 value={formData.lastName}
                 onChange={handleChange}
                 placeholder="Last Name"
-                className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:bg-white outline-none transition-all text-gray-800"
+                className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:bg-white dark:bg-gray-900 outline-none transition-all text-gray-800"
               />
             </div>
 
             <div className="flex flex-col gap-1.5 sm:col-span-2">
-              <label className="text-sm font-bold text-gray-700 ml-1">
+              <label className="text-sm font-bold text-gray-700 dark:text-gray-200 ml-1">
                 Phone Number
               </label>
               <input
@@ -119,12 +119,12 @@ const EditUserModal = ({ user, close, refresh }) => {
                 value={formData.phone}
                 onChange={handleChange}
                 placeholder="+1 (555) 000-0000"
-                className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:bg-white outline-none transition-all text-gray-800"
+                className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:bg-white dark:bg-gray-900 outline-none transition-all text-gray-800"
               />
             </div>
 
             <div className="flex flex-col gap-1.5 sm:col-span-2">
-              <label className="text-sm font-bold text-gray-700 ml-1">
+              <label className="text-sm font-bold text-gray-700 dark:text-gray-200 ml-1">
                 Company Name
               </label>
               <input
@@ -132,7 +132,7 @@ const EditUserModal = ({ user, close, refresh }) => {
                 value={formData.companyName}
                 onChange={handleChange}
                 placeholder="Logistics Company Name"
-                className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:bg-white outline-none transition-all text-gray-800"
+                className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:bg-white dark:bg-gray-900 outline-none transition-all text-gray-800"
               />
             </div>
           </div>

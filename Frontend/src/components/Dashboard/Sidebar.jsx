@@ -28,18 +28,30 @@ const Sidebar = () => {
     { to: "/admin/users", icon: <Users size={20} />, label: "Users" },
     { to: "/admin/courses", icon: <BookCheck size={20} />, label: "Courses" },
     { to: "/admin/blogs", icon: <MailOpen size={20} />, label: "Blogs" },
-    { to: "/admin/payments", icon: <CircleDollarSign />, label: "Sale" },
+    {
+      to: "/admin/payments",
+      icon: <CircleDollarSign size={20} />,
+      label: "Sale",
+    },
   ];
 
   return (
     <>
-      <div className="lg:hidden fixed top-0 left-0 w-full bg-white border-b p-4 flex justify-between items-center z-50">
-        <span className="font-bold text-lg text-blue-800">Admin Panel</span>
-        <button onClick={toggleSidebar} className="p-2 text-gray-600">
+      {/* Mobile Header */}
+      <div className="lg:hidden fixed top-0 left-0 w-full bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700 p-4 flex justify-between items-center z-50 transition-colors duration-300">
+        <span className="font-bold text-lg text-blue-800 dark:text-blue-400">
+          Admin Panel
+        </span>
+
+        <button
+          onClick={toggleSidebar}
+          className="p-2 text-gray-600 dark:text-gray-300"
+        >
           {isOpen ? <X size={24} /> : <Menu size={24} />}
         </button>
       </div>
 
+      {/* Mobile Overlay */}
       {isOpen && (
         <div
           className="fixed inset-0 bg-black/50 z-40 lg:hidden"
@@ -47,15 +59,19 @@ const Sidebar = () => {
         ></div>
       )}
 
+      {/* Sidebar */}
       <aside
         className={`
-        fixed top-0 left-0 z-50 h-screen bg-white border-r transition-transform duration-300
-        w-64 lg:translate-x-0 
-        ${isOpen ? "translate-x-0" : "-translate-x-full"}
-        flex flex-col /* Isse hum children ko stretch kar sakte hain */
-      `}
+          fixed top-0 left-0 z-50 h-screen
+          bg-white dark:bg-gray-900
+          border-r border-gray-200 dark:border-gray-700
+          transition-all duration-300
+          w-64 lg:translate-x-0
+          ${isOpen ? "translate-x-0" : "-translate-x-full"}
+          flex flex-col
+        `}
       >
-        <div className="p-6 text-xl font-bold border-b text-center hidden lg:block text-blue-800">
+        <div className="p-6 text-xl font-bold border-b border-gray-200 dark:border-gray-700 text-center hidden lg:block text-blue-800 dark:text-blue-400">
           Admin Panel
         </div>
 
@@ -67,14 +83,14 @@ const Sidebar = () => {
                 to={item.to}
                 onClick={closeSidebar}
                 end={item.to === "/admin"}
-                className={({ isActive }) => `
-                  flex gap-3 items-center px-4 py-3 rounded-xl transition-all text-md font-medium
-                  ${
-                    isActive
-                      ? "bg-blue-600 text-white shadow-md"
-                      : "text-gray-600 hover:bg-blue-50 hover:text-blue-600"
-                  }
-                `}
+                className={({
+                  isActive,
+                }) => `flex gap-3 items-center px-4 py-3 rounded-xl transition-all text-md font-medium ${
+                  isActive
+                    ? "bg-blue-600 text-white shadow-md"
+                    : "text-gray-600 dark:text-gray-300 hover:bg-blue-50 dark:hover:bg-gray-800 hover:text-blue-600 dark:hover:text-blue-400"
+                }
+`}
               >
                 {item.icon}
                 {item.label}
@@ -82,10 +98,10 @@ const Sidebar = () => {
             ))}
           </nav>
 
-          <div className="p-4 border-t border-gray-100 bg-white">
+          <div className="p-4 border-t border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900">
             <button
               onClick={handleLogout}
-              className="w-full flex items-center justify-center gap-2 text-red-600 font-bold bg-red-50 px-4 py-3 rounded-xl hover:bg-red-600 hover:text-white transition-all cursor-pointer active:scale-95"
+              className="w-full flex items-center justify-center gap-2 text-red-600 dark:text-red-400 font-bold bg-red-50 dark:bg-red-950/40 px-4 py-3 rounded-xl hover:bg-red-600 hover:text-white transition-all cursor-pointer active:scale-95"
             >
               <LogOut size={20} />
               Logout
