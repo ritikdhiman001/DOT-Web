@@ -3,6 +3,7 @@ import axios from "axios";
 import CourseTable from "./CourseTable";
 import AddCourseModel from "./AddCourseModel";
 import EditCourse from "./EditCourse";
+import CourseContentManagement from "../Courses/CourseContentManagement";
 import { Plus, BookOpen, RefreshCcw } from "lucide-react";
 import { toast } from "react-toastify";
 import { apiBaseUrl } from "@/utils/common";
@@ -11,6 +12,7 @@ const CourseManagement = () => {
   const [open, setOpen] = useState(false);
   const [courses, setCourses] = useState([]);
   const [selectedCourse, setSelectedCourse] = useState(null);
+  const [contentCourse, setContentCourse] = useState(null);
   const [loading, setLoading] = useState(true);
 
   const fetchCourses = async () => {
@@ -47,6 +49,7 @@ const CourseManagement = () => {
           Authorization: `Bearer ${localStorage.getItem("AdminToken")}`,
         },
       });
+
       setCourses((prev) => prev.filter((course) => course.id !== id));
       toast.success("Course deleted successfully");
     } catch (error) {
@@ -66,6 +69,7 @@ const CourseManagement = () => {
           <div className="bg-blue-600 p-3 rounded-2xl shadow-lg shadow-blue-100 hidden sm:block">
             <BookOpen className="text-white" size={28} />
           </div>
+
           <div>
             <h1 className="text-2xl md:text-3xl font-black text-gray-900 tracking-tight">
               Course Management
@@ -102,6 +106,7 @@ const CourseManagement = () => {
           courses={courses}
           onDelete={deleteCourse}
           onEdit={handleEdit}
+          onManage={setContentCourse}
           loading={loading}
         />
       </div>
@@ -116,6 +121,13 @@ const CourseManagement = () => {
           close={closeModal}
           refresh={fetchCourses}
           setCourses={setCourses}
+        />
+      )}
+
+      {contentCourse && (
+        <CourseContentManagement
+          course={contentCourse}
+          close={() => setContentCourse(null)}
         />
       )}
     </div>

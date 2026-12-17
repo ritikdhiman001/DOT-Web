@@ -19,6 +19,7 @@ import AdminPayments from "./Dashboard/AdminPayments";
 import TermsCondtionPage from "./TermsConditonsPrivacyPages/TermsConditonPage";
 import BlogPage from "./BlogPage/Admin/BlogPage";
 import BlogDetails from "./BlogPage/Public/BlogDetails";
+import CourseDetails from "./Courses/CourseDetails";
 
 const UserLayout = () => (
   <>
@@ -40,6 +41,7 @@ const Navigation = () => {
         <Route path="/purchasescourse" element={<PurchasesCourse />} />
         <Route path="/cart" element={<CartPage />} />
         <Route path="/terms" element={<TermsCondtionPage />} />
+        <Route path="/course/:id" element={<CourseDetails />} />
       </Route>
 
       <Route path="/login" element={<Login />} />

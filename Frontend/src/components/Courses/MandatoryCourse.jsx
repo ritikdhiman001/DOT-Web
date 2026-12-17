@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import axios from "axios";
+import { CheckCircle2, LoaderCircle } from "lucide-react";
 import CardSkeleton from "@/skeleton/CardSkeleton";
 import { apiBaseUrl } from "@/utils/common";
 import { useCart } from "@/context/CartContext";
@@ -14,16 +15,20 @@ const MandatoryCourse = ({
 }) => {
   const { addToCart, cart } = useCart();
   const navigate = useNavigate();
-  const { purchasedCourses } = useAuth();
+
+  const { purchasedCourses = [], loading: authLoading } = useAuth();
 
   const [courses, setCourses] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [courseStatuses, setCourseStatuses] = useState({});
+  const [checkingProgress, setCheckingProgress] = useState(true);
 
+  // FETCH ALL COURSES
   useEffect(() => {
     const fetchCourses = async () => {
       try {
         const res = await axios.get(`${apiBaseUrl}/api/courses`);
-        setCourses(res.data.data);
+        setCourses(res.data.data || []);
       } catch (error) {
         console.error("Failed to load courses", error);
       } finally {
@@ -34,12 +39,109 @@ const MandatoryCourse = ({
     fetchCourses();
   }, []);
 
+  // CHECK PURCHASED COURSE PROGRESS
+  useEffect(() => {
+    if (authLoading) return;
+
+    let isMounted = true;
+
+    const checkCourseProgress = async () => {
+      const token = localStorage.getItem("token");
+
+      if (!token || purchasedCourses.length === 0) {
+        if (isMounted) {
+          setCourseStatuses({});
+          setCheckingProgress(false);
+        }
+        return;
+      }
+
+      setCheckingProgress(true);
+
+      try {
+        const results = await Promise.all(
+          purchasedCourses.map(async (order) => {
+            const courseId = order.courseId || order.course?.id;
+
+            if (!courseId) return null;
+
+            try {
+              const response = await axios.get(
+                `${apiBaseUrl}/api/course/${courseId}/learning`,
+                {
+                  headers: {
+                    Authorization: `Bearer ${token}`,
+                  },
+                },
+              );
+
+              const courseData =
+                response.data.data || response.data.course || response.data;
+
+              const modules = courseData.modules || [];
+
+              const lessons = modules.flatMap((module) => module.lessons || []);
+
+              const completedLessons = lessons.filter(
+                (lesson) => lesson.isCompleted === true,
+              ).length;
+
+              return {
+                courseId,
+                isCompleted:
+                  lessons.length > 0 && completedLessons === lessons.length,
+                totalLessons: lessons.length,
+                completedLessons,
+              };
+            } catch (error) {
+              console.error(
+                `Progress check failed for course ${courseId}:`,
+                error,
+              );
+
+              return {
+                courseId,
+                isCompleted: false,
+                totalLessons: 0,
+                completedLessons: 0,
+              };
+            }
+          }),
+        );
+
+        if (isMounted) {
+          const statusMap = {};
+
+          results.filter(Boolean).forEach((result) => {
+            statusMap[result.courseId] = result;
+          });
+
+          setCourseStatuses(statusMap);
+        }
+      } finally {
+        if (isMounted) {
+          setCheckingProgress(false);
+        }
+      }
+    };
+
+    checkCourseProgress();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [purchasedCourses, authLoading]);
+
   const isInCart = (courseId) => {
     return cart.some((item) => item.id === courseId);
   };
 
   const isPurchased = (courseId) => {
-    return purchasedCourses.some((order) => order.courseId === courseId);
+    return (
+      purchasedCourses?.some(
+        (order) => order.courseId === courseId || order.course?.id === courseId,
+      ) || false
+    );
   };
 
   const filteredCourses = useMemo(() => {
@@ -55,6 +157,26 @@ const MandatoryCourse = ({
       return matchesSearch && matchesFilter;
     });
   }, [courses, search, filter]);
+
+  if (loading || authLoading || checkingProgress) {
+    return (
+      <section className="w-full min-w-0 overflow-hidden bg-gray-50 dark:bg-gray-950 px-4 sm:px-6 py-7 md:py-9">
+        <div className="w-full max-w-4xl mx-auto text-center mb-7">
+          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">
+            {title}
+          </h1>
+
+          {description && (
+            <p className="text-sm sm:text-base text-gray-600 dark:text-gray-400 mt-2">
+              {description}
+            </p>
+          )}
+        </div>
+
+        <CardSkeleton />
+      </section>
+    );
+  }
 
   return (
     <section className="w-full min-w-0 overflow-hidden bg-gray-50 dark:bg-gray-950 px-4 sm:px-6 py-7 md:py-9 transition-colors duration-300">
@@ -73,13 +195,14 @@ const MandatoryCourse = ({
 
       {/* Courses */}
       <div className="w-full max-w-7xl mx-auto">
-        {loading ? (
-          <CardSkeleton />
-        ) : filteredCourses.length > 0 ? (
+        {filteredCourses.length > 0 ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-5">
             {filteredCourses.map((course) => {
               const itemExists = isInCart(course.id);
               const alreadyPurchased = isPurchased(course.id);
+
+              const status = courseStatuses[course.id];
+              const isCompleted = status?.isCompleted === true;
 
               return (
                 <div
@@ -98,6 +221,15 @@ const MandatoryCourse = ({
                           "https://via.placeholder.com/400x200";
                       }}
                     />
+
+                    {isCompleted && (
+                      <div className="absolute top-3 left-3">
+                        <span className="flex items-center gap-1.5 bg-green-600 text-white text-[11px] font-semibold px-2.5 py-1 rounded-md shadow-sm">
+                          <CheckCircle2 size={13} />
+                          Completed
+                        </span>
+                      </div>
+                    )}
                   </div>
 
                   {/* Course Details */}
@@ -133,10 +265,16 @@ const MandatoryCourse = ({
                             addToCart(course);
                           }
                         }}
-                        className="w-full bg-blue-800 hover:bg-blue-900 dark:bg-blue-700 dark:hover:bg-blue-600 text-white py-2.5 rounded-lg active:scale-[0.98] transition-all font-semibold text-sm cursor-pointer"
+                        className={`w-full py-2.5 rounded-lg active:scale-[0.98] transition-all font-semibold text-sm cursor-pointer ${
+                          isCompleted
+                            ? "bg-green-600 hover:bg-green-700 text-white"
+                            : "bg-blue-800 hover:bg-blue-900 dark:bg-blue-700 dark:hover:bg-blue-600 text-white"
+                        }`}
                       >
                         {alreadyPurchased
-                          ? "Start Learning"
+                          ? isCompleted
+                            ? "View Course"
+                            : "Continue Learning"
                           : itemExists
                             ? "Go to Cart"
                             : "Add to Cart"}
