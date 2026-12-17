@@ -9,25 +9,78 @@ const hashToken = (token) => {
 
 export const getDashboardStats = async (req, res) => {
   try {
-    const [totalUsers, totalCourses, totalBlogs] = await prisma.$transaction([
-      prisma.user.count(),
+    const since = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+    const fullName = (u) => [u.firstName, u.lastName].filter(Boolean).join(" ");
+    const students = { role: "USER" };
+
+    const [
+      totalUsers,
+      totalCourses,
+      totalBlogs,
+      newUsers,
+      revenue,
+      users,
+      orders,
+    ] = await Promise.all([
+      prisma.user.count({ where: students }),
       prisma.course.count(),
       prisma.blog.count(),
+      prisma.user.count({ where: { ...students, createdAt: { gte: since } } }),
+      prisma.order.aggregate({
+        where: { status: "PAID" },
+        _sum: { amount: true },
+      }),
+      prisma.user.findMany({
+        where: students,
+        orderBy: { createdAt: "desc" },
+        take: 5,
+        select: {
+          id: true,
+          firstName: true,
+          lastName: true,
+          email: true,
+          createdAt: true,
+        },
+      }),
+      prisma.order.findMany({
+        where: { status: "PAID" },
+        orderBy: { createdAt: "desc" },
+        take: 5,
+        include: {
+          user: { select: { firstName: true, lastName: true } },
+          course: { select: { title: true } },
+        },
+      }),
     ]);
 
-    res.status(200).json({
+    return res.status(200).json({
       success: true,
       data: {
         totalUsers,
         totalCourses,
         totalBlogs,
+        newUsers,
+        totalRevenue: revenue._sum.amount ?? 0,
+        recentUsers: users.map((u) => ({
+          _id: u.id,
+          name: fullName(u),
+          email: u.email,
+          createdAt: u.createdAt,
+        })),
+        recentPayments: orders.map((o) => ({
+          _id: o.id,
+          user: { name: fullName(o.user) },
+          course: o.course,
+          amount: o.amount,
+          createdAt: o.createdAt,
+        })),
       },
     });
   } catch (error) {
-    res.status(500).json({
-      success: false,
-      error: error.message,
-    });
+    console.error("Dashboard stats error:", error);
+    return res
+      .status(500)
+      .json({ success: false, message: "Could not load dashboard stats" });
   }
 };
 
