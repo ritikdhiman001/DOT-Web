@@ -3,9 +3,12 @@ import { useState } from "react";
 import axios from "axios";
 import { toast } from "react-toastify";
 
-const ContactDetails = () => {
-  const baseUrl = import.meta.env.VITE_API_URL;
+import { apiBaseUrl } from "@/utils/common";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
+const ContactDetails = () => {
   const initialFormData = {
     fullName: "",
     email: "",
@@ -17,6 +20,7 @@ const ContactDetails = () => {
 
   const [formData, setFormData] = useState(initialFormData);
   const [errors, setErrors] = useState({});
+  const [loading, setLoading] = useState(false);
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -25,12 +29,13 @@ const ContactDetails = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    const token = localStorage.getItem("token");
+
+    if (loading) return;
 
     try {
-      const res = await axios.post(`${baseUrl}/api/contact`, formData, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      setLoading(true);
+
+      const res = await axios.post(`${apiBaseUrl}/api/contact`, formData);
 
       toast.success(res.data.message);
       setFormData(initialFormData);
@@ -39,8 +44,10 @@ const ContactDetails = () => {
       if (error.response?.data?.errors) {
         setErrors(error.response.data.errors);
       } else {
-        toast.error("Something went wrong");
+        toast.error(error.response?.data?.message || "Something went wrong");
       }
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -98,10 +105,10 @@ const ContactDetails = () => {
             {/* Full Name and Email */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="flex flex-col gap-1">
-                <label className="theme-label">
+                <Label className="theme-label">
                   Full Name <span className="text-red-500">*</span>
-                </label>
-                <input
+                </Label>
+                <Input
                   type="text"
                   name="fullName"
                   placeholder="John Doe"
@@ -115,10 +122,10 @@ const ContactDetails = () => {
               </div>
 
               <div className="flex flex-col gap-1">
-                <label className="theme-label">
+                <Label className="theme-label">
                   Email Address <span className="text-red-500">*</span>
-                </label>
-                <input
+                </Label>
+                <Input
                   type="email"
                   name="email"
                   placeholder="email@example.com"
@@ -135,8 +142,8 @@ const ContactDetails = () => {
             {/* Company and Phone */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="flex flex-col gap-1">
-                <label className="theme-label">Company Name</label>
-                <input
+                <Label className="theme-label">Company Name</Label>
+                <Input
                   name="company"
                   placeholder="Logistics Inc."
                   className={inputClass("company")}
@@ -146,8 +153,8 @@ const ContactDetails = () => {
               </div>
 
               <div className="flex flex-col gap-1">
-                <label className="theme-label">Phone Number</label>
-                <input
+                <Label className="theme-label">Phone Number</Label>
+                <Input
                   name="phone"
                   placeholder="Phone number"
                   className={inputClass("phone")}
@@ -159,10 +166,10 @@ const ContactDetails = () => {
 
             {/* Subject */}
             <div className="flex flex-col gap-1">
-              <label className="theme-label">
+              <Label className="theme-label">
                 Subject <span className="text-red-500">*</span>
-              </label>
-              <input
+              </Label>
+              <Input
                 type="text"
                 name="subject"
                 placeholder="How can we help?"
@@ -177,9 +184,9 @@ const ContactDetails = () => {
 
             {/* Message */}
             <div className="flex flex-col gap-1">
-              <label className="theme-label">
+              <Label className="theme-label">
                 Message <span className="text-red-500">*</span>
-              </label>
+              </Label>
               <textarea
                 rows="3"
                 name="message"
@@ -194,12 +201,14 @@ const ContactDetails = () => {
             </div>
 
             {/* Submit */}
-            <button
-              className="w-full bg-blue-800 hover:bg-blue-900 text-white py-3 rounded-lg font-semibold text-sm flex justify-center items-center gap-2 transition-all active:scale-[0.98] shadow-sm cursor-pointer"
+            <Button
+              className="w-full h-auto bg-blue-800 hover:bg-blue-900 text-white py-3 rounded-lg font-semibold text-sm flex justify-center items-center gap-2 transition-all active:scale-[0.98] shadow-sm cursor-pointer"
               type="submit"
+              disabled={loading}
             >
-              Send Message <Send size={17} />
-            </button>
+              {loading ? "Sending..." : "Send Message"}
+              {!loading && <Send size={17} />}
+            </Button>
           </form>
         </div>
 

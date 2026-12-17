@@ -5,7 +5,18 @@ const CartContext = createContext();
 export const CartProvider = ({ children }) => {
   const [cart, setCart] = useState(() => {
     const savedCart = localStorage.getItem("cart");
-    return savedCart ? JSON.parse(savedCart) : [];
+
+    if (!savedCart) return [];
+
+    try {
+      const parsedCart = JSON.parse(savedCart);
+
+      // Remove old quantity property from existing cart items
+      return parsedCart.map(({ quantity, ...course }) => course);
+    } catch (error) {
+      console.error("Error loading cart:", error);
+      return [];
+    }
   });
 
   useEffect(() => {
@@ -14,39 +25,34 @@ export const CartProvider = ({ children }) => {
 
   const addToCart = (course) => {
     setCart((prev) => {
-      const existing = prev.find((item) => item.id === course.id);
-      if (existing) {
-        return prev.map((item) =>
-          item.id === course.id
-            ? { ...item, quantity: item.quantity + 1 }
-            : item,
-        );
-      }
-      return [...prev, { ...course, quantity: 1 }];
-    });
-  };
+      const existing = prev.some((item) => item.id === course.id);
 
-  const decrementQuantity = (courseId) => {
-    setCart((prev) =>
-      prev
-        .map((item) =>
-          item.id === courseId
-            ? { ...item, quantity: item.quantity - 1 }
-            : item,
-        )
-        .filter((item) => item.quantity > 0),
-    );
+      if (existing) {
+        return prev;
+      }
+
+      const { quantity, ...courseData } = course;
+
+      return [...prev, courseData];
+    });
   };
 
   const removeFromCart = (id) => {
     setCart((prev) => prev.filter((item) => item.id !== id));
   };
 
-  const clearCart = () => setCart([]);
+  const clearCart = () => {
+    setCart([]);
+  };
 
   return (
     <CartContext.Provider
-      value={{ cart, addToCart, removeFromCart, decrementQuantity, clearCart }}
+      value={{
+        cart,
+        addToCart,
+        removeFromCart,
+        clearCart,
+      }}
     >
       {children}
     </CartContext.Provider>

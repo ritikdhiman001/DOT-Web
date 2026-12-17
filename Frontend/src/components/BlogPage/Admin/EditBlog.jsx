@@ -1,10 +1,14 @@
 import AnimatedSelect from "@/utils/AnimatedSelect";
 import BlogEditor from "@/utils/BlogEditor";
-import { apiBaseUrl } from "@/utils/common";
-import axios from "axios";
+import adminApi from "@/utils/adminAxios";
+
 import { X, Save, Loader2 } from "lucide-react";
 import React, { useState } from "react";
 import { toast } from "react-toastify";
+
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Button } from "@/components/ui/button";
 
 const EditBlog = ({ close, setBlogs, blogs }) => {
   const [loading, setLoading] = useState(false);
@@ -22,11 +26,17 @@ const EditBlog = ({ close, setBlogs, blogs }) => {
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setData((prev) => ({ ...prev, [name]: value }));
+
+    setData((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
   };
 
   const handleUpdate = async (e) => {
     e.preventDefault();
+
+    if (loading) return;
 
     const plainContent = data.content
       .replace(/<[^>]*>/g, "")
@@ -41,15 +51,7 @@ const EditBlog = ({ close, setBlogs, blogs }) => {
     setLoading(true);
 
     try {
-      const res = await axios.put(
-        `${apiBaseUrl}/api/admin/updateBlog/${blogs.id}`,
-        data,
-        {
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem("AdminToken")}`,
-          },
-        },
-      );
+      const res = await adminApi.put(`/api/admin/updateBlog/${blogs.id}`, data);
 
       setBlogs((prev) =>
         prev.map((blog) => (blog.id === blogs.id ? res.data.data : blog)),
@@ -58,12 +60,12 @@ const EditBlog = ({ close, setBlogs, blogs }) => {
       toast.success("Blog updated successfully!");
       close();
     } catch (error) {
-      if ([401, 403].includes(error.response?.status)) {
-        localStorage.removeItem("AdminToken");
-        window.location.href = "/admin/login";
-      } else {
-        toast.error(error.response?.data?.message || "Failed to update blog");
-      }
+      console.error(
+        "Update Blog Error:",
+        error.response?.data || error.message,
+      );
+
+      toast.error(error.response?.data?.message || "Failed to update blog");
     } finally {
       setLoading(false);
     }
@@ -89,6 +91,9 @@ const EditBlog = ({ close, setBlogs, blogs }) => {
     },
   ];
 
+  const inputClass = "theme-input h-auto shadow-none";
+  const labelClass = "theme-label mb-1";
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
       <div className="theme-modal w-full max-w-2xl max-h-[90vh] overflow-y-auto">
@@ -96,52 +101,57 @@ const EditBlog = ({ close, setBlogs, blogs }) => {
         <div className="theme-header flex items-center justify-between p-5">
           <h2 className="theme-heading text-xl">Edit Blog</h2>
 
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="icon"
             onClick={close}
             className="theme-muted hover:text-red-500 transition-colors"
           >
             <X size={22} />
-          </button>
+          </Button>
         </div>
 
         {/* Form */}
         <form onSubmit={handleUpdate} className="space-y-4 p-5">
           {/* Title */}
           <div>
-            <label className="theme-label">Blog Title *</label>
-            <input
+            <Label className={labelClass}>Blog Title *</Label>
+
+            <Input
               name="title"
               value={data.title}
               onChange={handleChange}
               placeholder="Enter blog title"
-              className="theme-input"
+              className={inputClass}
               required
             />
           </div>
 
-          {/* Author and Tag Wrapper */}
+          {/* Author and Tag */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="theme-label">Author *</label>
-              <input
+              <Label className={labelClass}>Author *</Label>
+
+              <Input
                 name="author"
                 value={data.author}
                 onChange={handleChange}
                 placeholder="Enter author name"
-                className="theme-input"
+                className={inputClass}
                 required
               />
             </div>
 
             <div>
-              <label className="theme-label">Tag *</label>
-              <input
+              <Label className={labelClass}>Tag *</Label>
+
+              <Input
                 name="tag"
                 value={data.tag}
                 onChange={handleChange}
                 placeholder="Enter tag"
-                className="theme-input"
+                className={inputClass}
                 required
               />
             </div>
@@ -150,14 +160,15 @@ const EditBlog = ({ close, setBlogs, blogs }) => {
           {/* Other Fields */}
           {fields.slice(1).map((field) => (
             <div key={field.name}>
-              <label className="theme-label">{field.label}</label>
-              <input
+              <Label className={labelClass}>{field.label}</Label>
+
+              <Input
                 type={field.type || "text"}
                 name={field.name}
                 value={data[field.name]}
                 onChange={handleChange}
                 placeholder={field.placeholder}
-                className="theme-input"
+                className={inputClass}
               />
 
               {field.name === "image" && data.image && (
@@ -175,25 +186,33 @@ const EditBlog = ({ close, setBlogs, blogs }) => {
 
           {/* Description */}
           <div>
-            <label className="theme-label">Description *</label>
+            <Label className={labelClass}>Description *</Label>
+
             <textarea
               name="description"
               value={data.description}
               onChange={handleChange}
               placeholder="Enter blog description"
               rows={3}
-              className="theme-input resize-none"
+              className={`${inputClass} resize-none`}
               required
             />
           </div>
 
           {/* Blog Content */}
           <div>
-            <label className="theme-label">Blog Content *</label>
+            <Label className={labelClass}>Blog Content *</Label>
+
             <BlogEditor
               value={data.content}
-              onChange={(content) => setData((prev) => ({ ...prev, content }))}
+              onChange={(content) =>
+                setData((prev) => ({
+                  ...prev,
+                  content,
+                }))
+              }
             />
+
             <p className="theme-muted mt-1 text-xs">
               Write your complete blog content here.
             </p>
@@ -201,11 +220,15 @@ const EditBlog = ({ close, setBlogs, blogs }) => {
 
           {/* Status */}
           <div>
-            <label className="theme-label">Blog Status</label>
+            <Label className={labelClass}>Blog Status</Label>
+
             <AnimatedSelect
               value={data.status}
               onChange={(value) =>
-                setData((prev) => ({ ...prev, status: value }))
+                setData((prev) => ({
+                  ...prev,
+                  status: value,
+                }))
               }
               options={[
                 { label: "Save as Draft", value: "DRAFT" },
@@ -217,26 +240,28 @@ const EditBlog = ({ close, setBlogs, blogs }) => {
 
           {/* Footer */}
           <div className="theme-footer flex justify-end gap-3 border-t pt-4">
-            <button
+            <Button
               type="button"
+              variant="outline"
               onClick={close}
               className="theme-btn-secondary"
             >
               Cancel
-            </button>
+            </Button>
 
-            <button
+            <Button
               type="submit"
               disabled={loading}
-              className="flex items-center gap-2 rounded-lg bg-blue-600 px-6 py-2.5 font-semibold text-white transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+              className="h-auto flex items-center gap-2 rounded-lg bg-blue-600 px-6 py-2.5 font-semibold text-white transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {loading ? (
                 <Loader2 size={18} className="animate-spin" />
               ) : (
                 <Save size={18} />
               )}
+
               {loading ? "Updating..." : "Update Blog"}
-            </button>
+            </Button>
           </div>
         </form>
       </div>

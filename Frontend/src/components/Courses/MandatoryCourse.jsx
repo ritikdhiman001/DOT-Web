@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import axios from "axios";
-import { CheckCircle2, LoaderCircle } from "lucide-react";
+import { CheckCircle2 } from "lucide-react";
 import CardSkeleton from "@/skeleton/CardSkeleton";
 import { apiBaseUrl } from "@/utils/common";
 import { useCart } from "@/context/CartContext";
@@ -87,7 +87,7 @@ const MandatoryCourse = ({
               ).length;
 
               return {
-                courseId,
+                courseId: String(courseId),
                 isCompleted:
                   lessons.length > 0 && completedLessons === lessons.length,
                 totalLessons: lessons.length,
@@ -100,7 +100,7 @@ const MandatoryCourse = ({
               );
 
               return {
-                courseId,
+                courseId: String(courseId),
                 isCompleted: false,
                 totalLessons: 0,
                 completedLessons: 0,
@@ -132,18 +132,20 @@ const MandatoryCourse = ({
     };
   }, [purchasedCourses, authLoading]);
 
+  // CHECK COURSE IN CART
   const isInCart = (courseId) => {
-    return cart.some((item) => item.id === courseId);
+    return cart.some((item) => String(item.id) === String(courseId));
   };
 
+  // CHECK COURSE ALREADY PURCHASED
   const isPurchased = (courseId) => {
-    return (
-      purchasedCourses?.some(
-        (order) => order.courseId === courseId || order.course?.id === courseId,
-      ) || false
+    return purchasedCourses.some(
+      (order) =>
+        String(order.courseId || order.course?.id) === String(courseId),
     );
   };
 
+  // FILTER COURSES
   const filteredCourses = useMemo(() => {
     if (!courses || courses.length === 0) return [];
 
@@ -201,7 +203,7 @@ const MandatoryCourse = ({
               const itemExists = isInCart(course.id);
               const alreadyPurchased = isPurchased(course.id);
 
-              const status = courseStatuses[course.id];
+              const status = courseStatuses[String(course.id)];
               const isCompleted = status?.isCompleted === true;
 
               return (

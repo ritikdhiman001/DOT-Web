@@ -1,7 +1,18 @@
-import { apiBaseUrl } from "@/utils/common";
-import axios from "axios";
-import { LoaderCircle, Pencil, Trash2, BookOpen } from "lucide-react";
 import { useState } from "react";
+import { LoaderCircle, Pencil, Trash2, BookOpen } from "lucide-react";
+
+import adminApi from "@/utils/adminAxios";
+
+import {
+  Table,
+  TableHeader,
+  TableBody,
+  TableHead,
+  TableRow,
+  TableCell,
+} from "@/components/ui/table";
+
+import { Button } from "@/components/ui/button";
 
 const CourseTable = ({ courses, onDelete, onEdit, onManage, loading }) => {
   const [courseUser, setCourseUser] = useState([]);
@@ -9,13 +20,8 @@ const CourseTable = ({ courses, onDelete, onEdit, onManage, loading }) => {
 
   const fetchCourseUser = async (courseId) => {
     try {
-      const res = await axios.get(
-        `${apiBaseUrl}/api/admin/getCoursePurchases/${courseId}`,
-        {
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem("AdminToken")}`,
-          },
-        },
+      const res = await adminApi.get(
+        `/api/admin/getCoursePurchases/${courseId}`,
       );
 
       setCourseUser(res.data.data || []);
@@ -45,39 +51,41 @@ const CourseTable = ({ courses, onDelete, onEdit, onManage, loading }) => {
     <div className="w-full">
       {/* Desktop Table */}
       <div className="hidden md:block overflow-hidden bg-white dark:bg-gray-900 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700">
-        <table className="w-full text-left border-collapse">
-          <thead className="bg-gray-50 dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
-            <tr>
-              <th className="p-4 text-xs font-bold text-gray-500 uppercase">
+        <Table className="w-full text-left border-collapse">
+          <TableHeader>
+            <TableRow className="bg-gray-50 dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800">
+              <TableHead className="p-4 text-xs font-bold text-gray-500 uppercase">
                 Sr No
-              </th>
-              <th className="p-4 text-xs font-bold text-gray-500 uppercase">
+              </TableHead>
+              <TableHead className="p-4 text-xs font-bold text-gray-500 uppercase">
                 Image
-              </th>
-              <th className="p-4 text-xs font-bold text-gray-500 uppercase">
+              </TableHead>
+              <TableHead className="p-4 text-xs font-bold text-gray-500 uppercase">
                 Title
-              </th>
-              <th className="p-4 text-xs font-bold text-gray-500 uppercase">
+              </TableHead>
+              <TableHead className="p-4 text-xs font-bold text-gray-500 uppercase">
                 Type
-              </th>
-              <th className="p-4 text-xs font-bold text-gray-500 uppercase">
+              </TableHead>
+              <TableHead className="p-4 text-xs font-bold text-gray-500 uppercase">
                 Price
-              </th>
-              <th className="p-4 text-xs font-bold text-gray-500 uppercase text-center">
+              </TableHead>
+              <TableHead className="p-4 text-xs font-bold text-gray-500 uppercase text-center">
                 Actions
-              </th>
-            </tr>
-          </thead>
+              </TableHead>
+            </TableRow>
+          </TableHeader>
 
-          <tbody className="divide-y divide-gray-100 dark:divide-gray-700">
+          <TableBody className="divide-y divide-gray-100 dark:divide-gray-700">
             {courses.map((course, index) => (
-              <tr
+              <TableRow
                 key={course.id}
                 className="hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
               >
-                <td className="p-4 text-sm text-gray-500">{index + 1}</td>
+                <TableCell className="p-4 text-sm text-gray-500">
+                  {index + 1}
+                </TableCell>
 
-                <td className="p-4">
+                <TableCell className="p-4">
                   <img
                     src={course.image}
                     alt={course.title}
@@ -86,16 +94,16 @@ const CourseTable = ({ courses, onDelete, onEdit, onManage, loading }) => {
                       e.currentTarget.src = "https://via.placeholder.com/150";
                     }}
                   />
-                </td>
+                </TableCell>
 
-                <td
+                <TableCell
                   className="p-4 text-[14px] font-medium text-gray-900 dark:text-gray-100 hover:underline cursor-pointer"
                   onClick={() => fetchCourseUser(course.id)}
                 >
                   {course.title}
-                </td>
+                </TableCell>
 
-                <td className="p-4">
+                <TableCell className="p-4">
                   <span
                     className={`px-3 py-1 rounded-full text-xs font-bold ${
                       course.type === "Free" || course.type === "FREE"
@@ -105,45 +113,54 @@ const CourseTable = ({ courses, onDelete, onEdit, onManage, loading }) => {
                   >
                     {course.type}
                   </span>
-                </td>
+                </TableCell>
 
-                <td className="p-4 font-bold text-gray-900 dark:text-gray-100">
+                <TableCell className="p-4 font-bold text-gray-900 dark:text-gray-100">
                   {course.type === "Free" || course.type === "FREE"
                     ? "Free"
                     : `$${course.price}`}
-                </td>
+                </TableCell>
 
-                <td className="p-4">
+                <TableCell className="p-4">
                   <div className="flex justify-center gap-2">
-                    <button
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
                       onClick={() => onManage(course)}
                       title="Manage Modules & Lessons"
-                      className="p-2 text-green-600 hover:bg-green-50 dark:hover:bg-green-950 rounded-lg cursor-pointer transition-all"
+                      className="h-auto w-auto p-2 text-green-600 hover:bg-green-50 dark:hover:bg-green-950 rounded-lg cursor-pointer transition-all"
                     >
                       <BookOpen size={18} />
-                    </button>
+                    </Button>
 
-                    <button
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
                       onClick={() => onEdit(course)}
                       title="Edit Course"
-                      className="p-2 text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950 rounded-lg cursor-pointer transition-all"
+                      className="h-auto w-auto p-2 text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950 rounded-lg cursor-pointer transition-all"
                     >
                       <Pencil size={18} />
-                    </button>
+                    </Button>
 
-                    <button
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
                       onClick={() => onDelete(course.id)}
                       title="Delete Course"
-                      className="p-2 text-red-500 hover:bg-red-50 dark:hover:bg-red-950 rounded-lg cursor-pointer transition-all"
+                      className="h-auto w-auto p-2 text-red-500 hover:bg-red-50 dark:hover:bg-red-950 rounded-lg cursor-pointer transition-all"
                     >
                       <Trash2 size={18} />
-                    </button>
+                    </Button>
                   </div>
-                </td>
-              </tr>
+                </TableCell>
+              </TableRow>
             ))}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table>
       </div>
 
       {/* Mobile Cards */}
@@ -200,29 +217,34 @@ const CourseTable = ({ courses, onDelete, onEdit, onManage, loading }) => {
 
               {/* Action Buttons */}
               <div className="grid grid-cols-3 gap-2 mt-4 pt-3 border-t border-gray-100 dark:border-gray-700">
-                <button
+                <Button
+                  type="button"
+                  variant="ghost"
                   onClick={() => onManage(course)}
-                  className="flex items-center justify-center gap-1 py-2.5 bg-green-50 dark:bg-green-950 text-green-700 dark:text-green-400 rounded-xl font-bold text-xs active:scale-95 transition-transform"
+                  className="h-auto flex items-center justify-center gap-1 py-2.5 bg-green-50 dark:bg-green-950 text-green-700 dark:text-green-400 rounded-xl font-bold text-xs active:scale-95 transition-transform"
                 >
                   <BookOpen size={15} />
                   Manage
-                </button>
+                </Button>
 
-                <button
+                <Button
+                  type="button"
                   onClick={() => onEdit(course)}
-                  className="flex items-center justify-center gap-1 py-2.5 bg-blue-600 text-white rounded-xl font-bold text-xs active:scale-95 transition-transform"
+                  className="h-auto flex items-center justify-center gap-1 py-2.5 bg-blue-600 text-white rounded-xl font-bold text-xs active:scale-95 transition-transform"
                 >
                   <Pencil size={15} />
                   Edit
-                </button>
+                </Button>
 
-                <button
+                <Button
+                  type="button"
+                  variant="ghost"
                   onClick={() => onDelete(course.id)}
-                  className="flex items-center justify-center gap-1 py-2.5 bg-red-50 dark:bg-red-950 text-red-600 dark:text-red-400 rounded-xl font-bold text-xs active:scale-95 transition-transform"
+                  className="h-auto flex items-center justify-center gap-1 py-2.5 bg-red-50 dark:bg-red-950 text-red-600 dark:text-red-400 rounded-xl font-bold text-xs active:scale-95 transition-transform"
                 >
                   <Trash2 size={15} />
                   Delete
-                </button>
+                </Button>
               </div>
             </div>
           </div>
@@ -257,12 +279,13 @@ const CourseTable = ({ courses, onDelete, onEdit, onManage, loading }) => {
             )}
 
             <div className="flex justify-center">
-              <button
+              <Button
+                type="button"
                 onClick={() => setOpenModel(false)}
-                className="mt-4 px-4 py-2 bg-red-500 text-white rounded-xl cursor-pointer"
+                className="mt-4 px-4 py-2 h-auto bg-red-500 text-white rounded-xl cursor-pointer hover:bg-red-600"
               >
                 Close
-              </button>
+              </Button>
             </div>
           </div>
         </div>

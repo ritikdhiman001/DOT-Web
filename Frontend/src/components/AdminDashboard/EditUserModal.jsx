@@ -1,8 +1,12 @@
 import { useState, useEffect } from "react";
-import axios from "axios";
 import { X, Save, User } from "lucide-react";
 import { toast } from "react-toastify";
-import { apiBaseUrl } from "@/utils/common";
+
+import adminApi from "@/utils/adminAxios";
+
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 const EditUserModal = ({ user, close, refresh }) => {
   const [formData, setFormData] = useState({
@@ -11,6 +15,7 @@ const EditUserModal = ({ user, close, refresh }) => {
     phone: "",
     companyName: "",
   });
+
   const [isUpdating, setIsUpdating] = useState(false);
 
   useEffect(() => {
@@ -25,31 +30,30 @@ const EditUserModal = ({ user, close, refresh }) => {
   }, [user]);
 
   const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
+    setFormData((prev) => ({
+      ...prev,
+      [e.target.name]: e.target.value,
+    }));
   };
 
   const handleUpdate = async () => {
+    if (isUpdating) return;
+
     setIsUpdating(true);
+
     try {
-      await axios.put(
-        `${apiBaseUrl}/api/admin/updateUser/${user.id}`,
-        formData,
-        {
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem("AdminToken")}`,
-          },
-        },
-      );
+      await adminApi.put(`/api/admin/updateUser/${user.id}`, formData);
+
       toast.success("User updated successfully!");
       refresh();
       close();
     } catch (error) {
-      if (error.response?.status === 401 || error.response?.status === 403) {
-        localStorage.removeItem("AdminToken");
-        window.location.href = "/admin/login";
-      } else {
-        toast.error("Failed to update user");
-      }
+      console.error(
+        "Failed to update user:",
+        error.response?.data || error.message,
+      );
+
+      toast.error(error.response?.data?.message || "Failed to update user");
     } finally {
       setIsUpdating(false);
     }
@@ -68,96 +72,114 @@ const EditUserModal = ({ user, close, refresh }) => {
             <div className="p-2 bg-blue-50 text-blue-600 rounded-lg">
               <User size={20} />
             </div>
+
             <div>
-              <h3 className="text-lg font-bold text-gray-900">Edit Profile</h3>
+              <h3 className="text-lg font-bold text-gray-900 dark:text-gray-100">
+                Edit Profile
+              </h3>
+
               <p className="text-xs text-gray-500 font-medium uppercase tracking-wider">
                 DOT ID: {user.dotNumber}
               </p>
             </div>
           </div>
-          <button
+
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
             onClick={close}
-            className="p-2 hover:bg-gray-100 rounded-full text-gray-400 hover:text-gray-600 transition-all"
+            className="h-auto w-auto p-2 hover:bg-gray-100 rounded-full text-gray-400 hover:text-gray-600 transition-all"
           >
             <X size={20} />
-          </button>
+          </Button>
         </div>
 
         <div className="p-6 overflow-y-auto max-h-[70vh]">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
             <div className="flex flex-col gap-1.5">
-              <label className="text-sm font-bold text-gray-700 dark:text-gray-200 ml-1">
+              <Label className="text-sm font-bold text-gray-700 dark:text-gray-200 ml-1">
                 First Name
-              </label>
-              <input
+              </Label>
+
+              <Input
                 name="firstName"
                 value={formData.firstName}
                 onChange={handleChange}
                 placeholder="First Name"
-                className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:bg-white dark:bg-gray-900 outline-none transition-all text-gray-800"
+                className="w-full h-auto px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:bg-white dark:bg-gray-900 outline-none transition-all text-gray-800"
               />
             </div>
+
             <div className="flex flex-col gap-1.5">
-              <label className="text-sm font-bold text-gray-700 dark:text-gray-200 ml-1">
+              <Label className="text-sm font-bold text-gray-700 dark:text-gray-200 ml-1">
                 Last Name
-              </label>
-              <input
+              </Label>
+
+              <Input
                 name="lastName"
                 value={formData.lastName}
                 onChange={handleChange}
                 placeholder="Last Name"
-                className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:bg-white dark:bg-gray-900 outline-none transition-all text-gray-800"
+                className="w-full h-auto px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:bg-white dark:bg-gray-900 outline-none transition-all text-gray-800"
               />
             </div>
 
             <div className="flex flex-col gap-1.5 sm:col-span-2">
-              <label className="text-sm font-bold text-gray-700 dark:text-gray-200 ml-1">
+              <Label className="text-sm font-bold text-gray-700 dark:text-gray-200 ml-1">
                 Phone Number
-              </label>
-              <input
+              </Label>
+
+              <Input
                 name="phone"
                 value={formData.phone}
                 onChange={handleChange}
                 placeholder="+1 (555) 000-0000"
-                className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:bg-white dark:bg-gray-900 outline-none transition-all text-gray-800"
+                className="w-full h-auto px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:bg-white dark:bg-gray-900 outline-none transition-all text-gray-800"
               />
             </div>
 
             <div className="flex flex-col gap-1.5 sm:col-span-2">
-              <label className="text-sm font-bold text-gray-700 dark:text-gray-200 ml-1">
+              <Label className="text-sm font-bold text-gray-700 dark:text-gray-200 ml-1">
                 Company Name
-              </label>
-              <input
+              </Label>
+
+              <Input
                 name="companyName"
                 value={formData.companyName}
                 onChange={handleChange}
                 placeholder="Logistics Company Name"
-                className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:bg-white dark:bg-gray-900 outline-none transition-all text-gray-800"
+                className="w-full h-auto px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:bg-white dark:bg-gray-900 outline-none transition-all text-gray-800"
               />
             </div>
           </div>
         </div>
 
-        <div className="p-6 border-t bg-gray-50/50 flex flex-col sm:flex-row gap-3">
-          <button
+        <div className="p-6 border-t bg-gray-50/50 dark:bg-gray-800 flex flex-col sm:flex-row gap-3">
+          <Button
+            type="button"
+            variant="outline"
             onClick={close}
-            className="flex-1 order-2 sm:order-1 px-5 py-3 text-gray-600 font-bold hover:bg-gray-200 rounded-xl transition-all active:scale-95"
+            className="flex-1 order-2 sm:order-1 px-5 py-3 h-auto text-gray-600 font-bold hover:bg-gray-200 rounded-xl transition-all active:scale-95"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+
+          <Button
+            type="button"
             onClick={handleUpdate}
             disabled={isUpdating}
-            className="flex-1 order-1 sm:order-2 px-5 py-3 bg-blue-600 text-white font-bold rounded-xl hover:bg-blue-700 shadow-lg shadow-blue-100 transition-all active:scale-95 flex items-center justify-center gap-2 disabled:opacity-70"
+            className="flex-1 order-1 sm:order-2 px-5 py-3 h-auto bg-blue-600 text-white font-bold rounded-xl hover:bg-blue-700 shadow-lg shadow-blue-100 transition-all active:scale-95 flex items-center justify-center gap-2 disabled:opacity-70"
           >
             {isUpdating ? (
               "Updating..."
             ) : (
               <>
-                <Save size={18} /> Save Changes
+                <Save size={18} />
+                Save Changes
               </>
             )}
-          </button>
+          </Button>
         </div>
       </div>
     </div>

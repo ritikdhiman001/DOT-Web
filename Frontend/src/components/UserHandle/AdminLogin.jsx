@@ -1,9 +1,10 @@
-import React, { useEffect, useState } from "react";
-import axios from "axios";
+import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import { Lock, Mail, Eye, EyeOff, Loader2 } from "lucide-react";
-import { apiBaseUrl } from "@/utils/common";
+
+import adminApi from "@/utils/adminAxios";
+import { useAdminAuth } from "@/context/AdminAuthContext";
 
 import { Button } from "../ui/button";
 import { Card } from "../ui/card";
@@ -12,22 +13,15 @@ import { Label } from "../ui/label";
 
 const AdminLogin = () => {
   const navigate = useNavigate();
+  const { loginAdmin } = useAdminAuth();
 
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+
   const [formData, setFormData] = useState({
     email: "",
     password: "",
   });
-
-  useEffect(() => {
-    if (
-      localStorage.getItem("AdminToken") &&
-      localStorage.getItem("role") === "admin"
-    ) {
-      navigate("/admin/dashboard");
-    }
-  }, [navigate]);
 
   const handleChange = (e) => {
     setFormData((prev) => ({
@@ -41,15 +35,19 @@ const AdminLogin = () => {
     setLoading(true);
 
     try {
-      const res = await axios.post(`${apiBaseUrl}/api/admin/login`, formData);
+      const res = await adminApi.post("/api/admin/login", formData);
 
-      localStorage.setItem("AdminToken", res.data.token);
-      localStorage.setItem("role", res.data.admin.role.toLowerCase());
+      loginAdmin(res.data.admin);
 
       toast.success("Welcome back, Admin!");
-      navigate("/admin/dashboard");
+
+      navigate("/admin/dashboard", { replace: true });
     } catch (error) {
-      toast.error(error.response?.data?.message || "Invalid credentials");
+      console.error("Admin Login Error:", error);
+
+      toast.error(
+        error.response?.data?.message || error.message || "Admin Login Failed",
+      );
     } finally {
       setLoading(false);
     }

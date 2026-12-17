@@ -1,16 +1,14 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import axios from "axios";
 import {
   LoaderCircle,
   BookOpen,
   GraduationCap,
-  Award,
   Download,
   CheckCircle2,
 } from "lucide-react";
 
-import { apiBaseUrl } from "@/utils/common";
+import api from "@/utils/axios";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useAuth } from "@/context/AuthContext";
@@ -29,13 +27,7 @@ const PurchasesCourse = () => {
   useEffect(() => {
     const checkCoursesProgress = async () => {
       if (!purchasedCourses?.length) {
-        setCheckingProgress(false);
-        return;
-      }
-
-      const token = localStorage.getItem("token");
-
-      if (!token) {
+        setCourseStatuses({});
         setCheckingProgress(false);
         return;
       }
@@ -49,13 +41,8 @@ const PurchasesCourse = () => {
             .filter(Boolean)
             .map(async (course) => {
               try {
-                const response = await axios.get(
-                  `${apiBaseUrl}/api/course/${course.id}/learning`,
-                  {
-                    headers: {
-                      Authorization: `Bearer ${token}`,
-                    },
-                  },
+                const response = await api.get(
+                  `/api/course/${course.id}/learning`,
                 );
 
                 const modules = response.data.data.modules || [];
@@ -78,7 +65,7 @@ const PurchasesCourse = () => {
               } catch (error) {
                 console.error(
                   `Progress check failed for course ${course.id}:`,
-                  error,
+                  error.response?.data || error.message,
                 );
 
                 return {
@@ -113,14 +100,9 @@ const PurchasesCourse = () => {
     try {
       setDownloadingId(courseId);
 
-      const token = localStorage.getItem("token");
-
-      const response = await axios.get(
-        `${apiBaseUrl}/api/course/${courseId}/certificate/download`,
+      const response = await api.get(
+        `/api/course/${courseId}/certificate/download`,
         {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
           responseType: "blob",
         },
       );
@@ -210,33 +192,8 @@ const PurchasesCourse = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50/70 dark:bg-gray-950 py-8 md:py-12 px-4 sm:px-6 lg:px-8 transition-colors duration-300">
+    <div className="min-h-screen bg-gray-50/70 dark:bg-gray-950 py-8 md:py-27 px-4 sm:px-6 lg:px-8 transition-colors duration-300">
       <div className="max-w-7xl mx-auto">
-        {/* PAGE HEADER */}
-        <header className="mb-7 md:mb-9">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-            <div>
-              <h1 className="text-2xl md:text-[28px] font-bold text-gray-900 dark:text-white">
-                My Courses
-              </h1>
-
-              <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-                Access your purchased courses and continue learning.
-              </p>
-            </div>
-
-            <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-lg px-3 py-2 w-fit">
-              <BookOpen
-                size={16}
-                className="text-blue-700 dark:text-blue-400"
-              />
-              <span>
-                {courses.length} {courses.length === 1 ? "Course" : "Courses"}
-              </span>
-            </div>
-          </div>
-        </header>
-
         {/* PURCHASED COURSES */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-6">
           {courses.map((course) => {

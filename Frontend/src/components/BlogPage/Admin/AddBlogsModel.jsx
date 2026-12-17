@@ -1,7 +1,7 @@
 import AnimatedSelect from "@/utils/AnimatedSelect";
 import BlogEditor from "@/utils/BlogEditor";
-import { apiBaseUrl } from "@/utils/common";
-import axios from "axios";
+import adminApi from "@/utils/adminAxios";
+
 import { X, Loader2, BookOpen } from "lucide-react";
 import React, { useState } from "react";
 import { toast } from "react-toastify";
@@ -49,11 +49,7 @@ const AddBlogsModel = ({ close, refresh }) => {
     setLoading(true);
 
     try {
-      await axios.post(`${apiBaseUrl}/api/admin/addblog`, formData, {
-        headers: {
-          Authorization: `Bearer ${localStorage.getItem("AdminToken")}`,
-        },
-      });
+      await adminApi.post("/api/admin/addblog", formData);
 
       toast.success(
         formData.status === "PUBLISHED"
@@ -64,12 +60,9 @@ const AddBlogsModel = ({ close, refresh }) => {
       await refresh();
       close();
     } catch (error) {
-      if (error.response?.status === 401 || error.response?.status === 403) {
-        localStorage.removeItem("AdminToken");
-        window.location.href = "/admin/login";
-      } else {
-        toast.error(error.response?.data?.message || "Unable to add blog");
-      }
+      console.error("Add Blog Error:", error.response?.data || error.message);
+
+      toast.error(error.response?.data?.message || "Unable to add blog");
     } finally {
       setLoading(false);
     }

@@ -7,6 +7,9 @@ import CourseContentManagement from "../Courses/CourseContentManagement";
 import { Plus, BookOpen, RefreshCcw } from "lucide-react";
 import { toast } from "react-toastify";
 import { apiBaseUrl } from "@/utils/common";
+import adminApi from "@/utils/adminAxios";
+
+import { Button } from "@/components/ui/button";
 
 const CourseManagement = () => {
   const [open, setOpen] = useState(false);
@@ -15,11 +18,13 @@ const CourseManagement = () => {
   const [contentCourse, setContentCourse] = useState(null);
   const [loading, setLoading] = useState(true);
 
+  // Fetch Courses (Public API)
   const fetchCourses = async () => {
     setLoading(true);
+
     try {
       const res = await axios.get(`${apiBaseUrl}/api/courses`);
-      setCourses(res.data.data);
+      setCourses(res.data.data || []);
     } catch (error) {
       console.error("Failed to fetch courses", error);
       toast.error("Could not load courses");
@@ -40,25 +45,22 @@ const CourseManagement = () => {
     setSelectedCourse(null);
   };
 
+  // Delete Course (Admin Protected API)
   const deleteCourse = async (id) => {
-    if (!window.confirm("Are you sure you want to delete this course?")) return;
+    if (!window.confirm("Are you sure you want to delete this course?")) {
+      return;
+    }
 
     try {
-      await axios.delete(`${apiBaseUrl}/api/admin/deleteCourse/${id}`, {
-        headers: {
-          Authorization: `Bearer ${localStorage.getItem("AdminToken")}`,
-        },
-      });
+      await adminApi.delete(`/api/admin/deleteCourse/${id}`);
 
       setCourses((prev) => prev.filter((course) => course.id !== id));
+
       toast.success("Course deleted successfully");
     } catch (error) {
-      if (error.response?.status === 401 || error.response?.status === 403) {
-        localStorage.removeItem("AdminToken");
-        window.location.href = "/admin/login";
-      } else {
-        toast.error("Failed to delete course");
-      }
+      console.error("Delete Course Error:", error);
+
+      toast.error(error.response?.data?.message || "Failed to delete course");
     }
   };
 
@@ -74,6 +76,7 @@ const CourseManagement = () => {
             <h1 className="text-2xl md:text-3xl font-black text-gray-900 tracking-tight">
               Course Management
             </h1>
+
             <p className="text-gray-500 text-sm font-medium mt-1">
               Currently managing{" "}
               <span className="text-blue-600 font-bold">{courses.length}</span>{" "}
@@ -83,21 +86,25 @@ const CourseManagement = () => {
         </div>
 
         <div className="flex w-full sm:w-auto gap-2">
-          <button
+          <Button
+            type="button"
+            variant="outline"
+            size="icon"
             onClick={fetchCourses}
-            className="p-3 text-gray-500 hover:bg-gray-100 rounded-xl transition-all border border-gray-200 dark:border-gray-700"
+            className="h-auto w-auto p-3 text-gray-500 hover:bg-gray-100 rounded-xl transition-all border border-gray-200 dark:border-gray-700"
             title="Refresh Data"
           >
             <RefreshCcw size={20} className={loading ? "animate-spin" : ""} />
-          </button>
+          </Button>
 
-          <button
+          <Button
+            type="button"
             onClick={() => setOpen(true)}
-            className="flex-1 sm:flex-none flex items-center justify-center gap-2 bg-blue-600 text-white px-6 py-3.5 rounded-xl font-bold shadow-xl shadow-blue-200 hover:bg-blue-700 hover:-translate-y-1 transition-all active:scale-95"
+            className="flex-1 sm:flex-none flex items-center justify-center gap-2 bg-blue-600 text-white px-6 py-3.5 h-auto rounded-xl font-bold shadow-xl shadow-blue-200 hover:bg-blue-700 hover:-translate-y-1 transition-all active:scale-95"
           >
             <Plus size={20} />
             Add New Course
-          </button>
+          </Button>
         </div>
       </div>
 

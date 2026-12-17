@@ -6,20 +6,22 @@ import Login from "./UserHandle/Login";
 import Register from "./UserHandle/Register";
 import AdminLogin from "./UserHandle/AdminLogin";
 import AdminProtectedRoute from "./AdminProtectedRoute";
-import AdminLayout from "./Dashboard/AdminLayout";
-import Dashboard from "./Dashboard/Dashboard";
-import UserManagement from "./Dashboard/UserManagement";
-import CourseManagement from "./Dashboard/CourseManagement";
 import Navbar from "./Navbar-Footer/Navbar";
 import Footer from "./Navbar-Footer/Footer";
 import CoursesPage from "./Courses/CoursesPage";
 import CartPage from "./Courses/CartPage";
 import PurchasesCourse from "./Courses/PurchasesCourse";
-import AdminPayments from "./Dashboard/AdminPayments";
 import TermsCondtionPage from "./TermsConditonsPrivacyPages/TermsConditonPage";
 import BlogPage from "./BlogPage/Admin/BlogPage";
 import BlogDetails from "./BlogPage/Public/BlogDetails";
 import CourseDetails from "./Courses/CourseDetails";
+import Profile from "./UserHandle/Profile";
+import StudentDashboard from "./UserprofileDashboard/StudentDashboard";
+import AdminLayout from "./AdminDashboard/AdminLayout";
+import Dashboard from "./AdminDashboard/Dashboard";
+import UserManagement from "./AdminDashboard/UserManagement";
+import CourseManagement from "./AdminDashboard/CourseManagement";
+import AdminPayments from "./AdminDashboard/AdminPayments";
 
 const UserLayout = () => (
   <>
@@ -42,6 +44,8 @@ const Navigation = () => {
         <Route path="/cart" element={<CartPage />} />
         <Route path="/terms" element={<TermsCondtionPage />} />
         <Route path="/course/:id" element={<CourseDetails />} />
+        <Route path="/profile" element={<Profile />} />
+        <Route path="/dashboard" element={<StudentDashboard />} />
       </Route>
 
       <Route path="/login" element={<Login />} />

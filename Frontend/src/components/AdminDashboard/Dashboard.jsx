@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from "react";
-import axios from "axios";
 import {
   LoaderCircle,
   Users,
@@ -10,7 +9,8 @@ import {
   PlusCircle,
 } from "lucide-react";
 import { useNavigate, Link } from "react-router-dom";
-import { apiBaseUrl } from "@/utils/common";
+
+import adminApi from "@/utils/adminAxios";
 
 const Dashboard = () => {
   const navigate = useNavigate();
@@ -26,19 +26,17 @@ const Dashboard = () => {
   useEffect(() => {
     const fetchStats = async () => {
       try {
-        const res = await axios.get(`${apiBaseUrl}/api/admin/dashboard-stats`, {
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem("AdminToken")}`,
-          },
-        });
+        const res = await adminApi.get("/api/admin/dashboard-stats");
 
         setStats(res.data.data);
       } catch (error) {
+        console.error(
+          "Dashboard stats error:",
+          error.response?.data || error.message,
+        );
+
         if (error.response?.status === 401 || error.response?.status === 403) {
-          localStorage.removeItem("AdminToken");
-          navigate("/admin/login");
-        } else {
-          console.error("Dashboard stats error", error);
+          navigate("/admin/login", { replace: true });
         }
       } finally {
         setLoading(false);

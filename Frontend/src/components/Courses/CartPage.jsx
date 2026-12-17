@@ -1,26 +1,22 @@
 import { useCart } from "@/context/CartContext";
 import { Link, useNavigate } from "react-router-dom";
-import { IoTrashOutline, IoAdd, IoRemove, IoArrowBack } from "react-icons/io5";
+import { IoTrashOutline, IoArrowBack } from "react-icons/io5";
 import { toast } from "react-toastify";
-import axios from "axios";
-import { apiBaseUrl } from "@/utils/common";
+import api from "@/utils/axios";
 import { useAuth } from "@/context/AuthContext";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 
 const CartPage = () => {
-  const { cart, addToCart, removeFromCart, decrementQuantity, clearCart } =
-    useCart();
+  const { cart, removeFromCart, clearCart } = useCart();
 
   const navigate = useNavigate();
-  const { fetchOrders } = useAuth();
+  const { fetchOrders, isAuthorization } = useAuth();
 
   const handleCheckout = async () => {
     try {
-      const token = localStorage.getItem("token");
-
-      if (!token) {
+      if (!isAuthorization) {
         toast.error("Please Login First");
         navigate("/login");
         return;
@@ -31,18 +27,28 @@ const CartPage = () => {
         return;
       }
 
-      const { data } = await axios.post(
-        `${apiBaseUrl}/api/payment/create-order`,
-        { courseId: cart[0].id },
-        {
-          headers: { Authorization: `Bearer ${token}` },
-        },
-      );
+      // Current checkout API supports one course per order.
+      if (cart.length > 1) {
+        toast.error("Please purchase one course at a time");
+        return;
+      }
+
+      const { data } = await api.post("/api/payment/create-order", {
+        courseId: cart[0].id,
+      });
 
       if (data.free) {
         await fetchOrders();
         clearCart();
         toast.success("Enrolled Successfully");
+        navigate("/purchasescourse");
+        return;
+      }
+
+      if (data.alreadyPurchased) {
+        await fetchOrders();
+        clearCart();
+        toast.info("Course Already Purchased");
         navigate("/purchasescourse");
         return;
       }
@@ -57,22 +63,21 @@ const CartPage = () => {
 
         handler: async function (response) {
           try {
-            await axios.post(
-              `${apiBaseUrl}/api/payment/verify`,
-              {
-                ...response,
-                courseId: cart[0].id,
-              },
-              {
-                headers: { Authorization: `Bearer ${token}` },
-              },
-            );
+            await api.post("/api/payment/verify", {
+              ...response,
+              courseId: cart[0].id,
+            });
 
             await fetchOrders();
             clearCart();
-            toast.success("Courses Purchased Successfully 🎉");
+            toast.success("Course Purchased Successfully 🎉");
             navigate("/purchasescourse");
           } catch (error) {
+            console.error(
+              "Payment Verification Error:",
+              error.response?.data || error.message,
+            );
+
             toast.error(
               error?.response?.data?.message || "Payment verification failed",
             );
@@ -90,16 +95,20 @@ const CartPage = () => {
       }
 
       const rzp = new window.Razorpay(options);
+
+      rzp.on("payment.failed", function (response) {
+        toast.error(response.error?.description || "Payment failed");
+      });
+
       rzp.open();
     } catch (error) {
+      console.error("Checkout Error:", error.response?.data || error.message);
+
       toast.error(error?.response?.data?.message || "Payment failed");
     }
   };
 
-  const subtotal = cart.reduce(
-    (sum, item) => sum + item.price * item.quantity,
-    0,
-  );
+  const subtotal = cart.reduce((sum, item) => sum + Number(item.price || 0), 0);
 
   const total = subtotal;
 
@@ -172,60 +181,29 @@ const CartPage = () => {
                     </h3>
 
                     <p className="text-blue-800 dark:text-blue-400 text-sm font-semibold mt-1">
-                      ${item.price}
+                      ${Number(item.price || 0).toFixed(2)}
                     </p>
                   </div>
 
-                  {/* Quantity Controls */}
+                  {/* Remove and Item Total */}
                   <div className="flex items-center justify-between sm:justify-end w-full sm:w-auto gap-4 md:gap-7">
-                    <div className="flex items-center gap-3 bg-gray-50 dark:bg-gray-800 px-3 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700">
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        onClick={() => {
-                          if (item.quantity > 1) {
-                            decrementQuantity(item.id);
-                          } else {
-                            removeFromCart(item.id);
-                          }
-                        }}
-                        aria-label={
-                          item.quantity === 1
-                            ? "Remove item"
-                            : "Decrease quantity"
-                        }
-                        className="h-7 w-7 p-0 text-gray-600 dark:text-gray-300 hover:text-red-600 dark:hover:text-red-400"
-                      >
-                        {item.quantity === 1 ? (
-                          <IoTrashOutline size={16} />
-                        ) : (
-                          <IoRemove size={16} />
-                        )}
-                      </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => removeFromCart(item.id)}
+                      aria-label="Remove course from cart"
+                      className="h-9 w-9 text-gray-500 hover:text-red-600 dark:text-gray-300 dark:hover:text-red-400"
+                    >
+                      <IoTrashOutline size={18} />
+                    </Button>
 
-                      <span className="font-semibold text-sm w-5 text-center text-gray-900 dark:text-white">
-                        {item.quantity}
-                      </span>
-
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        onClick={() => addToCart(item)}
-                        aria-label="Increase quantity"
-                        className="h-7 w-7 p-0 text-gray-600 dark:text-gray-300 hover:text-blue-900 dark:hover:text-blue-400"
-                      >
-                        <IoAdd size={16} />
-                      </Button>
-                    </div>
-
-                    {/* Item Total */}
                     <div className="text-right sm:min-w-20">
                       <p className="hidden sm:block text-[11px] text-gray-400 dark:text-gray-500 uppercase tracking-wider">
                         Total
                       </p>
 
                       <p className="font-semibold text-base text-gray-900 dark:text-white">
-                        ${(item.price * item.quantity).toFixed(2)}
+                        ${Number(item.price || 0).toFixed(2)}
                       </p>
                     </div>
                   </div>

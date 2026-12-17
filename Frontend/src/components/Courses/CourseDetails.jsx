@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import axios from "axios";
 import {
   ArrowLeft,
   ArrowRight,
@@ -8,7 +7,6 @@ import {
   Check,
   CheckCircle2,
   ChevronDown,
-  CirclePlay,
   LoaderCircle,
   LockKeyhole,
   Menu,
@@ -16,9 +14,10 @@ import {
   Play,
   Award,
   Download,
+  CirclePlay,
 } from "lucide-react";
 
-import { apiBaseUrl } from "@/utils/common";
+import api from "@/utils/axios";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import DOMPurify from "dompurify";
@@ -95,24 +94,10 @@ const CourseDetails = () => {
   useEffect(() => {
     const fetchCourse = async () => {
       try {
-        const token = localStorage.getItem("token");
-
-        if (!token) {
-          navigate("/login");
-          return;
-        }
-
         setLoading(true);
         setError("");
 
-        const response = await axios.get(
-          `${apiBaseUrl}/api/course/${id}/learning`,
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          },
-        );
+        const response = await api.get(`/api/course/${id}/learning`);
 
         const courseData = response.data.data;
 
@@ -167,17 +152,9 @@ const CourseDetails = () => {
     try {
       setSavingProgress(true);
 
-      const token = localStorage.getItem("token");
-
-      await axios.put(
-        `${apiBaseUrl}/api/course/lessons/${activeLesson.id}/progress`,
-        { isCompleted },
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        },
-      );
+      await api.put(`/api/course/lessons/${activeLesson.id}/progress`, {
+        isCompleted,
+      });
 
       setCompletedLessons((prev) =>
         isCompleted
@@ -199,17 +176,9 @@ const CourseDetails = () => {
     try {
       setDownloadingCertificate(true);
 
-      const token = localStorage.getItem("token");
-
-      const response = await axios.get(
-        `${apiBaseUrl}/api/course/${id}/certificate/download`,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-          responseType: "blob",
-        },
-      );
+      const response = await api.get(`/api/course/${id}/certificate/download`, {
+        responseType: "blob",
+      });
 
       const contentType = response.headers["content-type"];
 

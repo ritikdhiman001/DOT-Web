@@ -1,11 +1,10 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import axios from "axios";
 import { toast } from "react-toastify";
 import { AiOutlineEye, AiOutlineEyeInvisible } from "react-icons/ai";
 import { Loader2, ArrowLeft } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
-import { apiBaseUrl } from "@/utils/common";
+import api from "@/utils/axios";
 
 const Login = () => {
   const { login } = useAuth();
@@ -31,12 +30,17 @@ const Login = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
+    setErrors({});
 
     try {
-      const res = await axios.post(`${apiBaseUrl}/api/login`, formData);
+      const res = await api.post("/api/login", formData);
 
-      login(res.data.token);
+      // Backend sets HttpOnly cookies automatically
+      // Only user details are stored in AuthContext
+      login(res.data.user);
+
       toast.success(res.data.message || "Login Successful");
+
       setFormData({ email: "", password: "" });
 
       setTimeout(() => navigate("/"), 1000);

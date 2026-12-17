@@ -10,14 +10,16 @@ import {
   LogOut,
   CircleDollarSign,
 } from "lucide-react";
+import { useAdminAuth } from "@/context/AdminAuthContext";
 
 const Sidebar = () => {
   const [isOpen, setIsOpen] = useState(false);
   const navigate = useNavigate();
+  const { logoutAdmin } = useAdminAuth();
 
-  const handleLogout = () => {
-    localStorage.removeItem("AdminToken");
-    navigate("/admin/login");
+  const handleLogout = async () => {
+    await logoutAdmin();
+    navigate("/admin/login", { replace: true });
   };
 
   const toggleSidebar = () => setIsOpen(!isOpen);
@@ -83,14 +85,13 @@ const Sidebar = () => {
                 to={item.to}
                 onClick={closeSidebar}
                 end={item.to === "/admin"}
-                className={({
-                  isActive,
-                }) => `flex gap-3 items-center px-4 py-3 rounded-xl transition-all text-md font-medium ${
-                  isActive
-                    ? "bg-blue-600 text-white shadow-md"
-                    : "text-gray-600 dark:text-gray-300 hover:bg-blue-50 dark:hover:bg-gray-800 hover:text-blue-600 dark:hover:text-blue-400"
+                className={({ isActive }) =>
+                  `flex gap-3 items-center px-4 py-3 rounded-xl transition-all text-md font-medium ${
+                    isActive
+                      ? "bg-blue-600 text-white shadow-md"
+                      : "text-gray-600 dark:text-gray-300 hover:bg-blue-50 dark:hover:bg-gray-800 hover:text-blue-600 dark:hover:text-blue-400"
+                  }`
                 }
-`}
               >
                 {item.icon}
                 {item.label}

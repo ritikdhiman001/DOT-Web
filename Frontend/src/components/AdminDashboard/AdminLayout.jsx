@@ -1,14 +1,8 @@
-import { Navigate, Outlet } from "react-router-dom";
+import { Outlet } from "react-router-dom";
 import Sidebar from "./Sidebar";
 import ThemeToggle from "@/utils/ThemeToggle";
 
 const AdminLayout = () => {
-  const token = localStorage.getItem("AdminToken");
-
-  if (!token) {
-    return <Navigate to="/admin/login" replace />;
-  }
-
   return (
     <div className="flex min-h-screen bg-gray-100 dark:bg-gray-950 overflow-x-hidden transition-colors duration-300">
       <Sidebar />

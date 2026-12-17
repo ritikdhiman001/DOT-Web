@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from "react";
 import AddBlogsModel from "./AddBlogsModel";
 import EditBlog from "./EditBlog";
-import axios from "axios";
+import adminApi from "@/utils/adminAxios";
 import { toast } from "react-toastify";
+
 import {
   LoaderCircle,
   Plus,
@@ -13,8 +14,9 @@ import {
   Eye,
   EyeOff,
 } from "lucide-react";
-import { apiBaseUrl } from "@/utils/common";
+
 import { Button } from "@/components/ui/button";
+
 import {
   Table,
   TableHeader,
@@ -31,57 +33,54 @@ const BlogPage = () => {
   const [selectedBlog, setSelectedBlog] = useState(null);
   const [filter, setFilter] = useState("ALL");
 
+  // Fetch all blogs
   const fetchBlogs = async () => {
     try {
-      const res = await axios.get(`${apiBaseUrl}/api/admin/getblog`, {
-        headers: {
-          Authorization: `Bearer ${localStorage.getItem("AdminToken")}`,
-        },
-      });
+      const res = await adminApi.get("/api/admin/getblog");
 
       setBlogs(res.data.data || []);
     } catch (error) {
-      if ([401, 403].includes(error.response?.status)) {
-        localStorage.removeItem("AdminToken");
-        window.location.href = "/admin/login";
-      } else {
-        toast.error("Server error. Try again later");
-      }
+      console.error(
+        "Fetch Blogs Error:",
+        error.response?.data || error.message,
+      );
+
+      toast.error(
+        error.response?.data?.message || "Server error. Try again later",
+      );
     } finally {
       setLoading(false);
     }
   };
 
+  // Delete blog
   const deleteBlog = async (id) => {
     if (!window.confirm("Are you sure you want to delete this blog?")) return;
 
     try {
-      await axios.delete(`${apiBaseUrl}/api/admin/deleteBlog/${id}`, {
-        headers: {
-          Authorization: `Bearer ${localStorage.getItem("AdminToken")}`,
-        },
-      });
+      await adminApi.delete(`/api/admin/deleteBlog/${id}`);
 
-      setBlogs((prev) => prev.filter((b) => b.id !== id));
+      setBlogs((prev) => prev.filter((blog) => blog.id !== id));
+
       toast.success("Blog deleted successfully");
-    } catch {
-      toast.error("Failed to delete blog");
+    } catch (error) {
+      console.error(
+        "Delete Blog Error:",
+        error.response?.data || error.message,
+      );
+
+      toast.error(error.response?.data?.message || "Failed to delete blog");
     }
   };
 
+  // Toggle blog status
   const toggleBlogStatus = async (blog) => {
     const newStatus = blog.status === "PUBLISHED" ? "DRAFT" : "PUBLISHED";
 
     try {
-      const res = await axios.put(
-        `${apiBaseUrl}/api/admin/updateBlog/${blog.id}`,
-        { status: newStatus },
-        {
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem("AdminToken")}`,
-          },
-        },
-      );
+      const res = await adminApi.put(`/api/admin/updateBlog/${blog.id}`, {
+        status: newStatus,
+      });
 
       setBlogs((prev) =>
         prev.map((b) => (b.id === blog.id ? res.data.data : b)),
@@ -93,12 +92,14 @@ const BlogPage = () => {
           : "Blog moved to draft",
       );
     } catch (error) {
-      if ([401, 403].includes(error.response?.status)) {
-        localStorage.removeItem("AdminToken");
-        window.location.href = "/admin/login";
-      } else {
-        toast.error("Unable to update blog status");
-      }
+      console.error(
+        "Update Blog Status Error:",
+        error.response?.data || error.message,
+      );
+
+      toast.error(
+        error.response?.data?.message || "Unable to update blog status",
+      );
     }
   };
 
@@ -106,8 +107,8 @@ const BlogPage = () => {
     fetchBlogs();
   }, []);
 
-  const filteredBlogs = blogs.filter((b) =>
-    filter === "ALL" ? true : (b.status || "PUBLISHED") === filter,
+  const filteredBlogs = blogs.filter((blog) =>
+    filter === "ALL" ? true : (blog.status || "PUBLISHED") === filter,
   );
 
   const formatDate = (date) => new Date(date).toLocaleDateString("en-GB");
@@ -123,15 +124,21 @@ const BlogPage = () => {
 
   const actions = (blog, mobile = false) => (
     <div className={`flex ${mobile ? "gap-1" : "justify-center gap-3"}`}>
-      <button
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon"
         title="Edit Blog"
         onClick={() => setSelectedBlog(blog)}
         className={`${actionClass} text-blue-600 hover:bg-blue-100 dark:hover:bg-blue-900/40`}
       >
         <Pencil size={mobile ? 16 : 18} />
-      </button>
+      </Button>
 
-      <button
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon"
         title={isPublished(blog.status) ? "Move to Draft" : "Publish Blog"}
         onClick={() => toggleBlogStatus(blog)}
         className={`${actionClass} ${
@@ -141,15 +148,18 @@ const BlogPage = () => {
         }`}
       >
         {isPublished(blog.status) ? <EyeOff size={18} /> : <Eye size={18} />}
-      </button>
+      </Button>
 
-      <button
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon"
         title="Delete Blog"
         onClick={() => deleteBlog(blog.id)}
         className={`${actionClass} text-red-500 hover:bg-red-100 dark:hover:bg-red-900/40`}
       >
         <Trash2 size={mobile ? 16 : 18} />
-      </button>
+      </Button>
     </div>
   );
 
@@ -185,23 +195,27 @@ const BlogPage = () => {
       {/* Filters */}
       <div className="flex flex-wrap gap-3 mb-6">
         {filters.map((item) => (
-          <button
+          <Button
             key={item.value}
+            type="button"
+            variant="ghost"
             onClick={() => setFilter(item.value)}
-            className={`px-5 py-2 rounded-xl text-sm font-semibold transition-all ${
+            className={`h-auto px-5 py-2 rounded-xl text-sm font-semibold transition-all ${
               filter === item.value
-                ? "bg-blue-600 text-white shadow-lg scale-105"
+                ? "bg-blue-600 text-white shadow-lg scale-105 hover:bg-blue-700 hover:text-white"
                 : "theme-card text-gray-600 dark:text-gray-300 hover:border-blue-400 hover:text-blue-600"
             }`}
           >
             {item.label}
+
             <span className="ml-2 opacity-80">
               {item.value === "ALL"
                 ? blogs.length
-                : blogs.filter((b) => (b.status || "PUBLISHED") === item.value)
-                    .length}
+                : blogs.filter(
+                    (blog) => (blog.status || "PUBLISHED") === item.value,
+                  ).length}
             </span>
-          </button>
+          </Button>
         ))}
       </div>
 

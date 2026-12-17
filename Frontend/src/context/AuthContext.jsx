@@ -1,64 +1,133 @@
 import { apiBaseUrl } from "@/utils/common";
+import api from "@/utils/axios";
 import axios from "axios";
-import { createContext, useContext, useEffect, useState } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+} from "react";
+
 const AuthContext = createContext();
 
 export const AuthProvider = ({ children }) => {
   const [isAuthorization, setIsAuthorization] = useState(false);
   const [purchasedCourses, setPurchasedCourses] = useState([]);
-  const [token, setToken] = useState(null);
+  const [user, setUser] = useState(null);
+
   const [loading, setLoading] = useState(true);
+  const [profileLoading, setProfileLoading] = useState(true);
 
-  useEffect(() => {
-    const storedToken = localStorage.getItem("token");
-
-    if (storedToken) {
-      setToken(storedToken);
+  // Fetch User Profile
+  const fetchProfile = useCallback(async () => {
+    try {
+      const res = await api.get("/api/user/profile");
+      setUser(res.data.data || null);
       setIsAuthorization(true);
+    } catch (error) {
+      console.error(
+        "Error Fetching Profile:",
+        error.response?.data || error.message,
+      );
+      throw error;
+    } finally {
+      setProfileLoading(false);
     }
-    setLoading(false);
   }, []);
 
-  useEffect(() => {
-    if (token) {
-      fetchOrders();
-    }
-  }, [token]);
-
-  const fetchOrders = async () => {
-    setLoading(true);
+  // Fetch Purchased Courses
+  const fetchOrders = useCallback(async () => {
     try {
-      const storedToken = localStorage.getItem("token");
-      if (!storedToken) return;
-
-      const res = await axios.get(`${apiBaseUrl}/api/order/course`, {
-        headers: {
-          Authorization: `Bearer ${storedToken}`,
-        },
-      });
+      const res = await api.get("/api/order/course");
       setPurchasedCourses(res.data.data || []);
     } catch (error) {
       console.error(
-        "Error Fetch Orders ",
+        "Error Fetch Orders:",
         error.response?.data || error.message,
       );
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
-  const login = (token) => {
-    localStorage.setItem("token", token);
-    setToken(token);
+  // Restore Session on Page Refresh
+  useEffect(() => {
+    let isMounted = true;
+
+    const restoreSession = async () => {
+      try {
+        await axios.post(
+          `${apiBaseUrl}/api/refresh-token`,
+          {},
+          { withCredentials: true },
+        );
+
+        if (!isMounted) return;
+
+        setIsAuthorization(true);
+
+        await Promise.all([fetchProfile(), fetchOrders()]);
+      } catch (error) {
+        if (!isMounted) return;
+
+        setUser(null);
+        setIsAuthorization(false);
+        setPurchasedCourses([]);
+        setLoading(false);
+        setProfileLoading(false);
+      }
+    };
+
+    restoreSession();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [fetchProfile, fetchOrders]);
+
+  // Login: Backend already sets HttpOnly cookies
+  const login = (userData = null) => {
+    setUser(userData);
     setIsAuthorization(true);
+    setProfileLoading(false);
   };
 
-  const logout = () => {
-    localStorage.removeItem("token");
-    setToken(null);
-    setIsAuthorization(false);
-    setPurchasedCourses([]);
+  // Logout
+  const logout = async () => {
+    try {
+      await axios.post(
+        `${apiBaseUrl}/api/logout`,
+        {},
+        { withCredentials: true },
+      );
+    } catch (error) {
+      console.error("Logout Error:", error.response?.data || error.message);
+    } finally {
+      setUser(null);
+      setIsAuthorization(false);
+      setPurchasedCourses([]);
+      setLoading(false);
+      setProfileLoading(false);
+    }
   };
+
+  // Handle Expired Session
+  useEffect(() => {
+    const handleSessionExpired = () => {
+      setUser(null);
+      setIsAuthorization(false);
+      setPurchasedCourses([]);
+      setLoading(false);
+      setProfileLoading(false);
+    };
+
+    window.addEventListener("auth:session-expired", handleSessionExpired);
+
+    return () => {
+      window.removeEventListener("auth:session-expired", handleSessionExpired);
+    };
+  }, []);
 
   return (
     <AuthContext.Provider
@@ -69,6 +138,10 @@ export const AuthProvider = ({ children }) => {
         purchasedCourses,
         loading,
         fetchOrders,
+        user,
+        setUser,
+        profileLoading,
+        fetchProfile,
       }}
     >
       {children}
