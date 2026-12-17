@@ -41,7 +41,7 @@ const Register = () => {
   };
 
   const handleDotSearch = async () => {
-    if (!formData.dotNumber) {
+    if (!formData.dotNumber.trim()) {
       toast.error("Please enter a DOT number first");
       return;
     }
@@ -50,16 +50,15 @@ const Register = () => {
 
     try {
       const res = await axios.get(
-        "https://data.transportation.gov/resource/az4n-8mr2.json",
-        { params: { dot_number: formData.dotNumber } },
+        `${apiBaseUrl}/api/dot/search/${encodeURIComponent(formData.dotNumber.trim())}`,
       );
 
-      if (!res.data?.length) {
+      if (!res.data.data?.length) {
         toast.error("No record found for this DOT number");
         return;
       }
 
-      const dotData = res.data[0];
+      const dotData = res.data.data[0];
       const [first, ...rest] = (dotData.legal_name || "").split(" ");
 
       setFormData((prev) => ({
@@ -71,8 +70,12 @@ const Register = () => {
       }));
 
       toast.success("Company details retrieved!");
-    } catch {
-      toast.error("System busy. Please fill details manually.");
+    } catch (error) {
+      console.error("DOT Search Error:", error);
+      toast.error(
+        error.response?.data?.message ||
+          "System busy. Please fill details manually.",
+      );
     } finally {
       setIsSearching(false);
     }
