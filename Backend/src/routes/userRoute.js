@@ -9,6 +9,12 @@ import {
   getCoursePurchases,
   specificUser,
 } from "../controller/admin/adminUserController.js";
+
+import {
+  addCourseLesson,
+  updateCourseLesson,
+  deleteCourseLesson,
+} from "../controller/course/courseLessonController.js";
 import {
   adminlogin,
   getDashboardStats,
@@ -18,7 +24,13 @@ import {
   deleteCourse,
   getCourse,
   updateCourse,
-} from "../controller/admin/courseController.js";
+} from "../controller/course/courseController.js";
+import {
+  addCourseModule,
+  getCourseModules,
+  updateCourseModule,
+  deleteCourseModule,
+} from "../controller/course/courseModuleController.js";
 import { adminTokenVerify, verifyToken } from "../middleware/verifyToken.js";
 import {
   addBlog,
@@ -31,6 +43,14 @@ import {
 import { getOrder } from "../controller/admin/orderController.js";
 import { getAllPayments } from "../controller/admin/paymentController.js";
 import dotRoutes from "./dotRoutes.js";
+import {
+  getCourseLearning,
+  updateLessonProgress,
+} from "../controller/course/courseLearningController.js";
+import {
+  getCertificateStatus,
+  downloadCertificate,
+} from "../controller/course/courseCertificateController.js";
 
 const routes = express.Router();
 
@@ -56,6 +76,34 @@ routes.get(
   adminTokenVerify,
   getCoursePurchases,
 );
+
+// COURSE MODULES
+routes.post(
+  "/admin/courses/:courseId/modules",
+  adminTokenVerify,
+  addCourseModule,
+);
+
+routes.get(
+  "/admin/courses/:courseId/modules",
+  adminTokenVerify,
+  getCourseModules,
+);
+
+routes.put("/admin/modules/:id", adminTokenVerify, updateCourseModule);
+
+routes.delete("/admin/modules/:id", adminTokenVerify, deleteCourseModule);
+
+// COURSE LESSONS
+routes.post(
+  "/admin/modules/:moduleId/lessons",
+  adminTokenVerify,
+  addCourseLesson,
+);
+
+routes.put("/admin/lessons/:id", adminTokenVerify, updateCourseLesson);
+
+routes.delete("/admin/lessons/:id", adminTokenVerify, deleteCourseLesson);
 // ================= USER =================
 
 routes.put("/admin/updateUser/:id", adminTokenVerify, editUser);
@@ -78,4 +126,20 @@ routes.get("/blogs/:id", getSingleBlog);
 routes.get("/order/course", verifyToken, getOrder);
 routes.get("/admin/payments", adminTokenVerify, getAllPayments);
 
+// STUDENT COURSE LEARNING
+routes.get("/course/:courseId/learning", verifyToken, getCourseLearning);
+routes.put(
+  "/course/lessons/:lessonId/progress",
+  verifyToken,
+  updateLessonProgress,
+);
+
+// COURSE CERTIFICATE
+routes.get("/course/:courseId/certificate", verifyToken, getCertificateStatus);
+
+routes.get(
+  "/course/:courseId/certificate/download",
+  verifyToken,
+  downloadCertificate,
+);
 export default routes;

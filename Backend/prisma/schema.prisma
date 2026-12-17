@@ -22,6 +22,7 @@ model User {
   isActive Boolean @default(true)
 
   orders Order[]
+  certificates Certificate[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -53,12 +54,54 @@ model Course {
   createdAt   DateTime   @default(now())
 
   orders Order[]
+  certificates Certificate[]
+  modules CourseModule[]
 }
 
 enum CourseType {
   FREE
   PAID
 }
+
+model CourseModule {
+  id          Int      @id @default(autoincrement())
+  title       String
+  description String?  @db.Text
+  order       Int      @default(0)
+  courseId    Int
+
+  course  Course         @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  lessons CourseLesson[]
+
+  createdAt DateTime @default(now())
+}
+
+model CourseLesson {
+  id       Int    @id @default(autoincrement())
+  title    String
+  videoUrl String
+  content  String @default("") @db.Text
+  order    Int    @default(0)
+  moduleId Int
+
+  module   CourseModule     @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  progress LessonProgress[]
+
+  createdAt DateTime @default(now())
+}
+
+model LessonProgress {
+  id          Int      @id @default(autoincrement())
+  userId      String
+  lessonId    Int
+  isCompleted Boolean  @default(false)
+  completedAt DateTime?
+
+  lesson CourseLesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, lessonId])
+}
+
 
 model Blog {
   id          String   @id @default(uuid())
@@ -104,4 +147,22 @@ enum OrderStatus {
   PAID
   PENDING
   FAILED
+}
+
+
+model Certificate {
+  id String @id @default(uuid())
+
+  certificateNumber String @unique @default(cuid())
+
+  userId   String
+  courseId Int
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  issuedAt DateTime @default(now())
+
+  @@unique([userId, courseId])
+  @@index([courseId])
 }

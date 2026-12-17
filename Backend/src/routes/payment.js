@@ -6,54 +6,123 @@ import crypto from "crypto";
 
 const router = express.Router();
 
+// CREATE ORDER / FREE ENROLLMENT
 router.post("/create-order", verifyToken, async (req, res) => {
   try {
     const { courseId } = req.body;
     const userId = req.user.userId;
+    const id = Number(courseId);
+
+    if (!Number.isInteger(id) || id <= 0) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid Course ID",
+      });
+    }
 
     const course = await prisma.course.findUnique({
-      where: { id: Number(courseId) },
+      where: { id },
     });
 
     if (!course) {
-      return res.status(404).json({ message: "Course Not Found" });
+      return res.status(404).json({
+        success: false,
+        message: "Course Not Found",
+      });
     }
 
+    const existingOrder = await prisma.order.findUnique({
+      where: {
+        userId_courseId: {
+          userId,
+          courseId: id,
+        },
+      },
+    });
+
+    if (existingOrder?.status === "PAID") {
+      return res.status(200).json({
+        success: true,
+        alreadyPurchased: true,
+        message: "Course Already Purchased",
+      });
+    }
+
+    // FREE COURSE
     if (course.type === "FREE" || course.price === 0) {
-      const already = await prisma.order.findUnique({
+      await prisma.order.upsert({
         where: {
-          userId_courseId: { userId, courseId: course.id },
+          userId_courseId: {
+            userId,
+            courseId: id,
+          },
+        },
+        update: {
+          amount: 0,
+          status: "PAID",
+        },
+        create: {
+          userId,
+          courseId: id,
+          amount: 0,
+          status: "PAID",
         },
       });
 
-      if (!already) {
-        await prisma.order.create({
-          data: {
-            userId,
-            courseId: course.id,
-            amount: 0,
-            status: "PAID",
-          },
-        });
-      }
-      return res.json({
+      return res.status(200).json({
+        success: true,
         free: true,
         message: "Enrolled Successfully",
       });
     }
 
-    const order = await razorpay.orders.create({
+    // PAID COURSE
+    const razorpayOrder = await razorpay.orders.create({
       amount: course.price * 100,
       currency: "INR",
-      receipt: "course_" + Date.now(),
+      receipt: `course_${id}_${Date.now()}`,
     });
 
-    res.json({ order, course });
+    // Save pending order against this user and course
+    await prisma.order.upsert({
+      where: {
+        userId_courseId: {
+          userId,
+          courseId: id,
+        },
+      },
+      update: {
+        amount: course.price,
+        status: "PENDING",
+        razorpayOrderId: razorpayOrder.id,
+        paymentId: null,
+        signature: null,
+      },
+      create: {
+        userId,
+        courseId: id,
+        amount: course.price,
+        status: "PENDING",
+        razorpayOrderId: razorpayOrder.id,
+      },
+    });
+
+    return res.status(200).json({
+      success: true,
+      order: razorpayOrder,
+      course,
+    });
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    console.error("Create Order Error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: error.message,
+    });
   }
 });
 
+// VERIFY PAYMENT
 router.post("/verify", verifyToken, async (req, res) => {
   try {
     const {
@@ -63,51 +132,81 @@ router.post("/verify", verifyToken, async (req, res) => {
       courseId,
     } = req.body;
 
-    const body = razorpay_order_id + "|" + razorpay_payment_id;
+    const userId = req.user.userId;
+    const id = Number(courseId);
 
-    const expected = crypto
+    if (
+      !razorpay_order_id ||
+      !razorpay_payment_id ||
+      !razorpay_signature ||
+      !Number.isInteger(id)
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid Payment Details",
+      });
+    }
+
+    // Find the exact pending order belonging to this user
+    const pendingOrder = await prisma.order.findFirst({
+      where: {
+        userId,
+        courseId: id,
+        razorpayOrderId: razorpay_order_id,
+        status: "PENDING",
+      },
+    });
+
+    if (!pendingOrder) {
+      return res.status(403).json({
+        success: false,
+        message: "No matching pending order found",
+      });
+    }
+
+    const body = `${razorpay_order_id}|${razorpay_payment_id}`;
+
+    const expectedSignature = crypto
       .createHmac("sha256", process.env.RAZORPAY_KEY_SECRET)
       .update(body)
       .digest("hex");
 
-    if (expected !== razorpay_signature) {
-      return res.status(400).json({ success: false });
+    const expectedBuffer = Buffer.from(expectedSignature, "hex");
+    const receivedBuffer = Buffer.from(razorpay_signature, "hex");
+
+    if (
+      expectedBuffer.length !== receivedBuffer.length ||
+      !crypto.timingSafeEqual(expectedBuffer, receivedBuffer)
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid Payment Signature",
+      });
     }
 
-    const userId = req.user.userId;
-
-    const course = await prisma.course.findUnique({
-      where: { id: Number(courseId) },
-    });
-
-    const already = await prisma.order.findUnique({
+    const updatedOrder = await prisma.order.update({
       where: {
-        userId_courseId: {
-          userId,
-          courseId: Number(courseId),
-        },
+        id: pendingOrder.id,
       },
-    });
-
-    if (already) {
-      return res.json({ success: true, message: "Already Purchased" });
-    }
-
-    const order = await prisma.order.create({
       data: {
-        userId,
-        courseId: Number(courseId),
-        amount: course.price,
         status: "PAID",
-        razorpayOrderId: razorpay_order_id,
         paymentId: razorpay_payment_id,
         signature: razorpay_signature,
       },
     });
 
-    res.json({ success: true, order });
+    return res.status(200).json({
+      success: true,
+      message: "Payment Verified Successfully",
+      order: updatedOrder,
+    });
   } catch (error) {
-    return res.status(500).json({ message: error.message });
+    console.error("Payment Verification Error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: error.message,
+    });
   }
 });
 
