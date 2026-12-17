@@ -40,6 +40,7 @@ router.post("/create-order", verifyToken, async (req, res) => {
       },
     });
 
+    // Prevent duplicate purchase
     if (existingOrder?.status === "PAID") {
       return res.status(200).json({
         success: true,
@@ -60,6 +61,9 @@ router.post("/create-order", verifyToken, async (req, res) => {
         update: {
           amount: 0,
           status: "PAID",
+          razorpayOrderId: null,
+          paymentId: null,
+          signature: null,
         },
         create: {
           userId,
@@ -78,12 +82,12 @@ router.post("/create-order", verifyToken, async (req, res) => {
 
     // PAID COURSE
     const razorpayOrder = await razorpay.orders.create({
-      amount: course.price * 100,
+      amount: Math.round(Number(course.price) * 100),
       currency: "INR",
       receipt: `course_${id}_${Date.now()}`,
     });
 
-    // Save pending order against this user and course
+    // Create or update the user's pending order
     await prisma.order.upsert({
       where: {
         userId_courseId: {
@@ -139,7 +143,8 @@ router.post("/verify", verifyToken, async (req, res) => {
       !razorpay_order_id ||
       !razorpay_payment_id ||
       !razorpay_signature ||
-      !Number.isInteger(id)
+      !Number.isInteger(id) ||
+      id <= 0
     ) {
       return res.status(400).json({
         success: false,
@@ -158,12 +163,13 @@ router.post("/verify", verifyToken, async (req, res) => {
     });
 
     if (!pendingOrder) {
-      return res.status(403).json({
+      return res.status(409).json({
         success: false,
-        message: "No matching pending order found",
+        message: "Order not found or payment already processed",
       });
     }
 
+    // Verify Razorpay signature
     const body = `${razorpay_order_id}|${razorpay_payment_id}`;
 
     const expectedSignature = crypto
@@ -184,14 +190,31 @@ router.post("/verify", verifyToken, async (req, res) => {
       });
     }
 
-    const updatedOrder = await prisma.order.update({
+    // Update only if the order is still pending
+    const updateResult = await prisma.order.updateMany({
       where: {
         id: pendingOrder.id,
+        userId,
+        status: "PENDING",
+        razorpayOrderId: razorpay_order_id,
       },
       data: {
         status: "PAID",
         paymentId: razorpay_payment_id,
         signature: razorpay_signature,
+      },
+    });
+
+    if (updateResult.count === 0) {
+      return res.status(409).json({
+        success: false,
+        message: "Payment already processed",
+      });
+    }
+
+    const updatedOrder = await prisma.order.findUnique({
+      where: {
+        id: pendingOrder.id,
       },
     });
 

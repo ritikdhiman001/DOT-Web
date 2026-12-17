@@ -1,40 +1,56 @@
 import jwt from "jsonwebtoken";
 
+// USER TOKEN VERIFICATION (HttpOnly Cookie)
 export const verifyToken = (req, res, next) => {
-  const authHeader = req.headers.authorization;
+  const token = req.cookies?.accessToken;
 
-  if (!authHeader) {
-    return res.status(401).json({ message: "User Token Missing" });
+  if (!token) {
+    return res.status(401).json({
+      success: false,
+      message: "User Access Token Missing",
+    });
   }
-
-  const token = authHeader.split(" ")[1];
 
   try {
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
+
     req.user = decoded;
     next();
-  } catch (err) {
-    return res.status(401).json({ message: "Invalid Token" });
+  } catch (error) {
+    return res.status(401).json({
+      success: false,
+      message: "Invalid or Expired Access Token",
+    });
   }
 };
 
+// ADMIN TOKEN VERIFICATION (HttpOnly Cookie)
 export const adminTokenVerify = (req, res, next) => {
-  const authHeader = req.headers.authorization;
+  const token = req.cookies?.adminAccessToken;
 
-  if (!authHeader) {
-    return res.status(401).json({ message: "Admin Token Missing" });
+  if (!token) {
+    return res.status(401).json({
+      success: false,
+      message: "Admin Access Token Missing",
+    });
   }
 
-  const token = authHeader.split(" ")[1];
   try {
     const decoded = jwt.verify(token, process.env.ADMIN_JWT_TOKEN);
 
     if (decoded.role !== "ADMIN") {
-      return res.status(403).json({ message: "Admin Access Only" });
+      return res.status(403).json({
+        success: false,
+        message: "Admin Access Only",
+      });
     }
+
     req.admin = decoded;
     next();
-  } catch (err) {
-    return res.status(401).json({ message: "Invalid Token" });
+  } catch (error) {
+    return res.status(401).json({
+      success: false,
+      message: "Invalid or Expired Admin Access Token",
+    });
   }
 };

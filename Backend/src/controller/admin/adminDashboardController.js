@@ -1,6 +1,11 @@
 import jwt from "jsonwebtoken";
 import prisma from "../../../PrismaClient.js";
 import bcrypt from "bcrypt";
+import { createHash, randomUUID } from "crypto";
+
+const hashToken = (token) => {
+  return createHash("sha256").update(token).digest("hex");
+};
 
 export const getDashboardStats = async (req, res) => {
   try {
@@ -9,6 +14,7 @@ export const getDashboardStats = async (req, res) => {
       prisma.course.count(),
       prisma.blog.count(),
     ]);
+
     res.status(200).json({
       success: true,
       data: {
@@ -39,10 +45,18 @@ export const adminlogin = async (req, res) => {
         message: "Admin is not found",
       });
     }
+
     if (admin.role !== "ADMIN") {
       return res.status(403).json({
         success: false,
         message: "Access Denied",
+      });
+    }
+
+    if (!admin.isActive) {
+      return res.status(403).json({
+        success: false,
+        message: "Admin account is inactive",
       });
     }
 
@@ -51,19 +65,57 @@ export const adminlogin = async (req, res) => {
     if (!matchPass) {
       return res.status(401).json({
         success: false,
-        message: "Invaild Credentails",
+        message: "Invalid Credentials",
       });
     }
 
-    const token = jwt.sign(
+    const accessToken = jwt.sign(
       { id: admin.id, role: admin.role },
       process.env.ADMIN_JWT_TOKEN,
-      { expiresIn: "1d" },
+      { expiresIn: "15m" },
     );
 
+    const refreshToken = jwt.sign(
+      { id: admin.id, role: admin.role },
+      process.env.ADMIN_REFRESH_TOKEN_SECRET,
+      {
+        expiresIn: "7d",
+        jwtid: randomUUID(),
+      },
+    );
+
+    const tokenHash = hashToken(refreshToken);
+
+    await prisma.refreshToken.create({
+      data: {
+        tokenHash,
+        userId: admin.id,
+        expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+      },
+    });
+
+    const isProduction = process.env.NODE_ENV === "production";
+
+    const cookieOptions = {
+      httpOnly: true,
+      secure: isProduction,
+      sameSite: isProduction ? "none" : "lax",
+      path: "/",
+    };
+
+    res.cookie("adminAccessToken", accessToken, {
+      ...cookieOptions,
+      maxAge: 15 * 60 * 1000,
+    });
+
+    res.cookie("adminRefreshToken", refreshToken, {
+      ...cookieOptions,
+      maxAge: 7 * 24 * 60 * 60 * 1000,
+    });
+
     return res.status(200).json({
+      success: true,
       message: "Admin Login Successfully",
-      token,
       admin: {
         id: admin.id,
         email: admin.email,
@@ -71,9 +123,11 @@ export const adminlogin = async (req, res) => {
       },
     });
   } catch (error) {
+    console.error("Admin Login Error:", error);
+
     res.status(500).json({
       success: false,
-      error: error.message,
+      message: "Internal Server Error",
     });
   }
 };

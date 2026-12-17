@@ -52,11 +52,12 @@ export const registerUser = async (req, res) => {
         password: hashedPassword,
       },
     });
+    const { password: _, ...userData } = newUser;
 
     res.status(201).json({
       success: true,
       message: "Account Created Successfully",
-      data: newUser,
+      data: userData,
     });
   } catch (error) {
     res.status(500).json({
