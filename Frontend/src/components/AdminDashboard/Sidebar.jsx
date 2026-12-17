@@ -3,111 +3,233 @@ import { NavLink, useNavigate } from "react-router-dom";
 import {
   LayoutDashboard,
   Users,
-  BookCheck,
-  MailOpen,
+  BookOpen,
+  FileText,
   Menu,
   X,
   LogOut,
   CircleDollarSign,
+  ChevronRight,
+  ShieldCheck,
 } from "lucide-react";
+
 import { useAdminAuth } from "@/context/AdminAuthContext";
 
 const Sidebar = () => {
   const [isOpen, setIsOpen] = useState(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
+
   const navigate = useNavigate();
   const { logoutAdmin } = useAdminAuth();
 
   const handleLogout = async () => {
-    await logoutAdmin();
-    navigate("/admin/login", { replace: true });
+    if (isLoggingOut) return;
+
+    setIsLoggingOut(true);
+
+    try {
+      await logoutAdmin();
+      navigate("/admin/login", { replace: true });
+    } finally {
+      setIsLoggingOut(false);
+    }
   };
 
-  const toggleSidebar = () => setIsOpen(!isOpen);
+  const toggleSidebar = () => setIsOpen((prev) => !prev);
   const closeSidebar = () => setIsOpen(false);
 
   const navItems = [
-    { to: "/admin", icon: <LayoutDashboard size={20} />, label: "Dashboard" },
-    { to: "/admin/users", icon: <Users size={20} />, label: "Users" },
-    { to: "/admin/courses", icon: <BookCheck size={20} />, label: "Courses" },
-    { to: "/admin/blogs", icon: <MailOpen size={20} />, label: "Blogs" },
+    {
+      to: "/admin",
+      icon: LayoutDashboard,
+      label: "Dashboard",
+    },
+    {
+      to: "/admin/users",
+      icon: Users,
+      label: "Users",
+    },
+    {
+      to: "/admin/courses",
+      icon: BookOpen,
+      label: "Courses",
+    },
+    {
+      to: "/admin/blogs",
+      icon: FileText,
+      label: "Blogs",
+    },
     {
       to: "/admin/payments",
-      icon: <CircleDollarSign size={20} />,
-      label: "Sale",
+      icon: CircleDollarSign,
+      label: "Payments",
     },
   ];
+
+  const renderNavigation = () => (
+    <nav className="px-3 py-5">
+      <p className="px-3 mb-3 text-[11px] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500">
+        Main Menu
+      </p>
+
+      <div className="space-y-1.5">
+        {navItems.map((item) => {
+          const Icon = item.icon;
+
+          return (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              onClick={closeSidebar}
+              end={item.to === "/admin"}
+              className={({ isActive }) =>
+                `group relative flex items-center gap-3 px-3 py-2.5 rounded-lg text-[13px] font-medium transition-all duration-200 ${
+                  isActive
+                    ? "bg-blue-50 text-blue-700 dark:bg-blue-500/10 dark:text-blue-400"
+                    : "text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-white"
+                }`
+              }
+            >
+              {({ isActive }) => (
+                <>
+                  {isActive && (
+                    <span className="absolute left-0 top-2 bottom-2 w-[3px] rounded-r-full bg-blue-600 dark:bg-blue-400" />
+                  )}
+
+                  <Icon
+                    size={18}
+                    strokeWidth={isActive ? 2.3 : 1.8}
+                    className={
+                      isActive
+                        ? "text-blue-600 dark:text-blue-400"
+                        : "text-gray-500 dark:text-gray-400 group-hover:text-gray-800 dark:group-hover:text-gray-200"
+                    }
+                  />
+
+                  <span className="flex-1">{item.label}</span>
+
+                  {isActive && (
+                    <ChevronRight
+                      size={15}
+                      className="text-blue-500 dark:text-blue-400"
+                    />
+                  )}
+                </>
+              )}
+            </NavLink>
+          );
+        })}
+      </div>
+    </nav>
+  );
 
   return (
     <>
       {/* Mobile Header */}
-      <div className="lg:hidden fixed top-0 left-0 w-full bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700 p-4 flex justify-between items-center z-50 transition-colors duration-300">
-        <span className="font-bold text-lg text-blue-800 dark:text-blue-400">
-          Admin Panel
-        </span>
+      <header className="lg:hidden fixed top-0 left-0 w-full h-14 px-4 flex items-center justify-between bg-white dark:bg-gray-950 border-b border-gray-200 dark:border-gray-800 z-50">
+        <div className="flex items-center gap-2.5">
+          <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-blue-600 text-white">
+            <ShieldCheck size={19} />
+          </div>
+
+          <div>
+            <p className="text-sm font-bold text-gray-900 dark:text-white leading-tight">
+              DOT Council
+            </p>
+            <p className="text-[10px] text-gray-500 dark:text-gray-400">
+              Administration
+            </p>
+          </div>
+        </div>
 
         <button
+          type="button"
           onClick={toggleSidebar}
-          className="p-2 text-gray-600 dark:text-gray-300"
+          aria-label={isOpen ? "Close navigation" : "Open navigation"}
+          aria-expanded={isOpen}
+          className="p-2 rounded-lg text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
         >
-          {isOpen ? <X size={24} /> : <Menu size={24} />}
+          {isOpen ? <X size={21} /> : <Menu size={21} />}
         </button>
-      </div>
+      </header>
 
       {/* Mobile Overlay */}
       {isOpen && (
-        <div
-          className="fixed inset-0 bg-black/50 z-40 lg:hidden"
+        <button
+          type="button"
+          aria-label="Close navigation menu"
+          className="fixed inset-0 bg-black/40 backdrop-blur-[2px] z-40 lg:hidden"
           onClick={closeSidebar}
-        ></div>
+        />
       )}
 
       {/* Sidebar */}
       <aside
         className={`
-          fixed top-0 left-0 z-50 h-screen
-          bg-white dark:bg-gray-900
-          border-r border-gray-200 dark:border-gray-700
-          transition-all duration-300
-          w-64 lg:translate-x-0
-          ${isOpen ? "translate-x-0" : "-translate-x-full"}
+          fixed top-0 left-0 z-50 shrink-0
+          h-screen w-64
           flex flex-col
+          bg-white dark:bg-gray-950
+          border-r border-gray-200 dark:border-gray-800
+          transition-transform duration-300 ease-in-out
+          lg:translate-x-0
+          ${isOpen ? "translate-x-0" : "-translate-x-full"}
         `}
       >
-        <div className="p-6 text-xl font-bold border-b border-gray-200 dark:border-gray-700 text-center hidden lg:block text-blue-800 dark:text-blue-400">
-          Admin Panel
+        {/* Brand */}
+        <div className="h-16 px-5 flex items-center gap-3 border-b border-gray-200 dark:border-gray-800">
+          <div className="flex items-center justify-center w-9 h-9 rounded-lg bg-blue-600 text-white shadow-sm shadow-blue-600/20">
+            <ShieldCheck size={21} />
+          </div>
+
+          <div>
+            <h2 className="text-[15px] font-bold tracking-tight text-gray-900 dark:text-white">
+              DOT Council
+            </h2>
+            <p className="text-[11px] font-medium text-gray-500 dark:text-gray-400">
+              Admin Console
+            </p>
+          </div>
         </div>
 
-        <div className="flex flex-col justify-between flex-1 overflow-y-auto mt-16 lg:mt-0">
-          <nav className="p-4 flex flex-col gap-2">
-            {navItems.map((item) => (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                onClick={closeSidebar}
-                end={item.to === "/admin"}
-                className={({ isActive }) =>
-                  `flex gap-3 items-center px-4 py-3 rounded-xl transition-all text-md font-medium ${
-                    isActive
-                      ? "bg-blue-600 text-white shadow-md"
-                      : "text-gray-600 dark:text-gray-300 hover:bg-blue-50 dark:hover:bg-gray-800 hover:text-blue-600 dark:hover:text-blue-400"
-                  }`
-                }
-              >
-                {item.icon}
-                {item.label}
-              </NavLink>
-            ))}
-          </nav>
+        {/* Navigation */}
+        <div className="flex-1 overflow-y-auto">{renderNavigation()}</div>
 
-          <div className="p-4 border-t border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900">
-            <button
-              onClick={handleLogout}
-              className="w-full flex items-center justify-center gap-2 text-red-600 dark:text-red-400 font-bold bg-red-50 dark:bg-red-950/40 px-4 py-3 rounded-xl hover:bg-red-600 hover:text-white transition-all cursor-pointer active:scale-95"
-            >
-              <LogOut size={20} />
-              Logout
-            </button>
+        {/* Sidebar Footer */}
+        <div className="p-3 border-t border-gray-200 dark:border-gray-800">
+          <div className="flex items-center gap-3 p-3 mb-3 rounded-lg bg-gray-50 dark:bg-gray-900">
+            <div className="flex items-center justify-center w-9 h-9 rounded-full bg-blue-100 dark:bg-blue-500/15 text-blue-700 dark:text-blue-400">
+              <ShieldCheck size={18} />
+            </div>
+
+            <div className="min-w-0">
+              <p className="text-xs font-semibold text-gray-900 dark:text-white">
+                Administrator
+              </p>
+              <p className="text-[11px] text-gray-500 dark:text-gray-400">
+                Control Panel
+              </p>
+            </div>
           </div>
+
+          <button
+            type="button"
+            onClick={handleLogout}
+            disabled={isLoggingOut}
+            className="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg border border-red-100 dark:border-red-900/40 bg-red-50 dark:bg-red-950/20 text-red-600 dark:text-red-400 text-[13px] font-semibold hover:bg-red-600 hover:text-white dark:hover:bg-red-600 dark:hover:text-white transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed"
+          >
+            {isLoggingOut ? (
+              <span className="animate-spin h-4 w-4 border-2 border-current border-t-transparent rounded-full" />
+            ) : (
+              <LogOut size={17} />
+            )}
+
+            {isLoggingOut ? "Signing out..." : "Sign Out"}
+          </button>
+
+          <p className="text-center text-[10px] text-gray-400 dark:text-gray-600 mt-3">
+            DOT Council Admin Panel
+          </p>
         </div>
       </aside>
     </>

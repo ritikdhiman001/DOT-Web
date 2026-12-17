@@ -1,4 +1,4 @@
-import AnimatedSelect from "@/utils/AnimatedSelect";
+import AnimatedSelect from "@/components/ui/AnimatedSelect";
 import BlogEditor from "@/utils/BlogEditor";
 import adminApi from "@/utils/adminAxios";
 
@@ -102,7 +102,7 @@ const AddBlogsModel = ({ close, refresh }) => {
 
         {/* Form */}
         <form onSubmit={handleSubmit} className="p-6">
-          <div className="space-y-4 max-h-[65vh] overflow-y-auto pr-2">
+          <div className="space-y-4 max-h-[65vh] overflow-y-auto pr-2 hide-scrollbar">
             {/* Title */}
             <div>
               <Label className={labelClass}>Blog Title *</Label>

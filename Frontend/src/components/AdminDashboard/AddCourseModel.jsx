@@ -6,6 +6,7 @@ import adminApi from "@/utils/adminAxios";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import AnimatedSelect from "@/components/ui/AnimatedSelect";
 
 const AddCourseModal = ({ close, refresh }) => {
   const fileRef = useRef(null);
@@ -85,57 +86,62 @@ const AddCourseModal = ({ close, refresh }) => {
   };
 
   return (
-    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-100 p-4">
-      <div className="absolute inset-0" onClick={close}></div>
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-3 backdrop-blur-sm">
+      <div className="absolute inset-0" onClick={close} />
 
-      <div className="bg-white dark:bg-gray-900 w-full max-w-md rounded-2xl shadow-2xl relative overflow-hidden animate-in fade-in zoom-in duration-200">
-        <div className="flex justify-between items-center p-5 border-b">
-          <h2 className="text-xl font-bold text-gray-800">Add New Course</h2>
+      <div className="relative w-full max-w-xl overflow-hidden rounded-xl border border-gray-200 bg-white shadow-xl dark:border-gray-800 dark:bg-gray-900">
+        {/* Header */}
+        <div className="flex items-center justify-between border-b border-gray-200 px-4 py-3 dark:border-gray-800">
+          <div>
+            <h2 className="text-sm font-semibold text-gray-900 dark:text-gray-100">
+              Add New Course
+            </h2>
+            <p className="mt-0.5 text-[11px] text-gray-500 dark:text-gray-400">
+              Add course details and cover image.
+            </p>
+          </div>
 
           <Button
             type="button"
             variant="ghost"
             size="icon"
             onClick={close}
-            className="text-gray-400 hover:text-red-500"
+            className="h-7 w-7 rounded-md text-gray-500 hover:text-red-500"
           >
-            <X size={24} />
+            <X size={16} />
           </Button>
         </div>
 
         <form
           onSubmit={handleSubmit}
-          className="p-6 space-y-4 max-h-[80vh] overflow-y-auto"
+          className="hide-scrollbar max-h-[85vh] space-y-4 overflow-y-auto p-5"
         >
           {/* Course Image */}
           <div
             onClick={() => fileRef.current?.click()}
-            className="group relative h-25 w-full border-2 border-dashed border-gray-300 rounded-xl flex flex-col items-center justify-center cursor-pointer hover:border-blue-500 hover:bg-blue-50/30 transition-all overflow-hidden"
+            className="group relative flex h-24 w-full cursor-pointer flex-col items-center justify-center overflow-hidden rounded-lg border border-dashed border-gray-300 transition-colors hover:border-blue-500 hover:bg-blue-50/30 dark:border-gray-700 dark:hover:bg-blue-950/20"
           >
             {preview ? (
               <img
                 src={preview}
                 alt="Course preview"
-                className="w-full h-full object-cover"
+                className="h-full w-full object-cover"
               />
             ) : (
               <div className="text-center">
-                <div className="bg-gray-100 p-3 rounded-full inline-block mb-2 group-hover:bg-blue-100 transition-colors">
-                  <Upload
-                    className="text-gray-500 group-hover:text-blue-600"
-                    size={24}
-                  />
-                </div>
-
-                <p className="text-sm text-gray-500">
+                <Upload
+                  size={20}
+                  className="mx-auto mb-1.5 text-gray-400 transition-colors group-hover:text-blue-600"
+                />
+                <p className="text-xs text-gray-500 dark:text-gray-400">
                   Click to upload cover image
                 </p>
               </div>
             )}
 
             {uploading && (
-              <div className="absolute inset-0 bg-white/80 dark:bg-gray-900/80 flex items-center justify-center">
-                <Loader2 className="animate-spin text-blue-600" size={32} />
+              <div className="absolute inset-0 flex items-center justify-center bg-white/80 dark:bg-gray-900/80">
+                <Loader2 size={24} className="animate-spin text-blue-600" />
               </div>
             )}
           </div>
@@ -150,7 +156,7 @@ const AddCourseModal = ({ close, refresh }) => {
 
           {/* Course Title */}
           <div className="space-y-1">
-            <Label className="text-sm font-semibold text-gray-700 dark:text-gray-200">
+            <Label className="text-xs font-medium text-gray-700 dark:text-gray-300">
               Course Title
             </Label>
 
@@ -158,13 +164,13 @@ const AddCourseModal = ({ close, refresh }) => {
               required
               value={form.title}
               onChange={(e) => setForm({ ...form, title: e.target.value })}
-              className="h-auto p-2.5 rounded-lg"
+              className="h-8 rounded-md px-2.5 text-xs"
             />
           </div>
 
           {/* Description */}
           <div className="space-y-1">
-            <Label className="text-sm font-semibold text-gray-700 dark:text-gray-200">
+            <Label className="text-xs font-medium text-gray-700 dark:text-gray-300">
               Description
             </Label>
 
@@ -175,29 +181,32 @@ const AddCourseModal = ({ close, refresh }) => {
               onChange={(e) =>
                 setForm({ ...form, description: e.target.value })
               }
-              className="w-full border border-gray-300 p-2.5 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none resize-none dark:bg-gray-900 dark:text-white"
+              className="w-full resize-none rounded-md border border-gray-300 bg-white px-2.5 py-2 text-xs text-gray-900 outline-none transition-colors focus:border-blue-500 focus:ring-1 focus:ring-blue-500 dark:border-gray-700 dark:bg-gray-900 dark:text-white"
             />
           </div>
 
           {/* Type and Price */}
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1">
-              <Label className="text-sm font-semibold text-gray-700 dark:text-gray-200">
+              <Label className="text-xs font-medium text-gray-700 dark:text-gray-300">
                 Type
               </Label>
 
-              <select
+              <AnimatedSelect
                 value={form.type}
-                onChange={(e) => setForm({ ...form, type: e.target.value })}
-                className="w-full border border-gray-300 p-2.5 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none bg-white dark:bg-gray-900 dark:text-white"
-              >
-                <option value="FREE">Free</option>
-                <option value="PAID">Paid</option>
-              </select>
+                onChange={(value) =>
+                  setForm((prev) => ({ ...prev, type: value }))
+                }
+                placeholder="Select course type"
+                options={[
+                  { value: "FREE", label: "Free" },
+                  { value: "PAID", label: "Paid" },
+                ]}
+              />
             </div>
 
             <div className="space-y-1">
-              <Label className="text-sm font-semibold text-gray-700 dark:text-gray-200">
+              <Label className="text-xs font-medium text-gray-700 dark:text-gray-300">
                 Price ($)
               </Label>
 
@@ -207,20 +216,22 @@ const AddCourseModal = ({ close, refresh }) => {
                 value={form.price}
                 placeholder="0.00"
                 onChange={(e) => setForm({ ...form, price: e.target.value })}
-                className={`h-auto p-2.5 rounded-lg ${
-                  form.type === "FREE" ? "bg-gray-100 cursor-not-allowed" : ""
+                className={`h-8 rounded-md px-2.5 text-xs ${
+                  form.type === "FREE"
+                    ? "cursor-not-allowed bg-gray-100 dark:bg-gray-800"
+                    : ""
                 }`}
               />
             </div>
           </div>
 
           {/* Actions */}
-          <div className="flex gap-3">
+          <div className="flex gap-2 border-t border-gray-100 pt-3 dark:border-gray-800">
             <Button
               type="button"
               variant="outline"
               onClick={close}
-              className="flex-1 h-auto px-4 py-2.5 rounded-lg font-semibold"
+              className="h-8 flex-1 rounded-md px-3 text-xs"
             >
               Cancel
             </Button>
@@ -228,10 +239,10 @@ const AddCourseModal = ({ close, refresh }) => {
             <Button
               type="submit"
               disabled={uploading || submitting}
-              className="flex-1 h-auto bg-blue-700 text-white px-4 py-2.5 rounded-lg font-bold hover:bg-blue-800 disabled:bg-blue-400 transition-all"
+              className="h-8 flex-1 rounded-md px-3 text-xs"
             >
               {submitting && (
-                <Loader2 size={18} className="animate-spin mr-2" />
+                <Loader2 size={14} className="mr-1.5 animate-spin" />
               )}
               Save Course
             </Button>

@@ -1,4 +1,4 @@
-import AnimatedSelect from "@/utils/AnimatedSelect";
+import AnimatedSelect from "@/components/ui/AnimatedSelect";
 import BlogEditor from "@/utils/BlogEditor";
 import adminApi from "@/utils/adminAxios";
 

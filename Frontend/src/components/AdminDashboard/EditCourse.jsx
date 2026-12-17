@@ -1,11 +1,20 @@
-import React, { useState, useRef } from "react";
-import { Upload, X, ImageIcon } from "lucide-react";
+import React, { useRef, useState } from "react";
+import { Upload, X, ImageIcon, LoaderCircle, ChevronDown } from "lucide-react";
+import { toast } from "react-toastify";
 
 import adminApi from "@/utils/adminAxios";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 const EditCourse = ({ course, close, setCourses }) => {
   const fileRef = useRef(null);
@@ -21,6 +30,7 @@ const EditCourse = ({ course, close, setCourses }) => {
   const [uploading, setUploading] = useState(false);
   const [updating, setUpdating] = useState(false);
 
+  // Handle Input Changes
   const handleChange = (e) => {
     const { name, value } = e.target;
 
@@ -31,9 +41,17 @@ const EditCourse = ({ course, close, setCourses }) => {
     }));
   };
 
+  // Image Upload
   const handleImageChange = async (e) => {
-    const file = e.target.files[0];
+    const file = e.target.files?.[0];
+
     if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+      toast.error("Please select a valid image");
+      e.target.value = "";
+      return;
+    }
 
     setUploading(true);
 
@@ -58,23 +76,48 @@ const EditCourse = ({ course, close, setCourses }) => {
 
       setImageUrl(result.secure_url);
       setPreview(result.secure_url);
+
+      toast.success("Image uploaded successfully");
     } catch (error) {
-      console.error("Cloudinary upload failed", error);
+      console.error("Cloudinary upload failed:", error);
+      toast.error(error.message || "Image upload failed");
     } finally {
       setUploading(false);
+      e.target.value = "";
     }
   };
 
+  // Update Course
   const handleUpdate = async () => {
     if (uploading || updating) return;
+
+    if (!formData.title.trim()) {
+      toast.error("Please enter course title");
+      return;
+    }
+
+    if (!formData.type) {
+      toast.error("Please select course type");
+      return;
+    }
+
+    if (
+      formData.type === "Paid" &&
+      (formData.price === "" ||
+        !Number.isFinite(Number(formData.price)) ||
+        Number(formData.price) < 0)
+    ) {
+      toast.error("Please enter a valid course price");
+      return;
+    }
 
     setUpdating(true);
 
     try {
       const payload = {
-        title: formData.title,
+        title: formData.title.trim(),
         type: formData.type,
-        price: formData.price,
+        price: formData.type === "Free" ? 0 : formData.price,
         image: imageUrl,
       };
 
@@ -87,70 +130,115 @@ const EditCourse = ({ course, close, setCourses }) => {
         prev?.map((c) => (c.id === course.id ? res.data.data : c)),
       );
 
+      toast.success("Course updated successfully");
       close();
     } catch (error) {
       console.error(
         "Failed to update course:",
         error.response?.data || error.message,
       );
+
+      toast.error(error.response?.data?.message || "Failed to update course");
     } finally {
       setUpdating(false);
     }
   };
 
-  return (
-    <div className="fixed inset-0 z-110 bg-black/60 backdrop-blur-sm flex justify-center items-center p-4">
-      <div className="absolute inset-0" onClick={close}></div>
+  const inputClass =
+    "h-10 rounded-lg border-gray-200 bg-white text-sm shadow-sm transition-all duration-200 focus-visible:ring-2 focus-visible:ring-blue-500/20 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100";
 
-      <div className="relative bg-white dark:bg-gray-900 rounded-2xl shadow-2xl w-full max-w-md overflow-hidden animate-in fade-in zoom-in duration-200">
-        <div className="flex justify-between items-center p-5 border-b">
-          <h3 className="text-xl font-bold text-gray-800 dark:text-gray-100">
-            Edit Course
-          </h3>
+  const labelClass =
+    "mb-1.5 block text-xs font-semibold text-gray-700 dark:text-gray-300";
+
+  return (
+    <div className="fixed inset-0 z-[110] flex items-center justify-center overflow-y-auto bg-black/60 p-3 backdrop-blur-sm sm:p-5">
+      {/* Overlay */}
+      <div
+        className="absolute inset-0 animate-in fade-in duration-300"
+        onClick={close}
+      />
+
+      {/* Modal */}
+      <div className="relative flex max-h-[94dvh] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-2xl animate-in fade-in zoom-in-95 duration-300 ease-out dark:border-gray-800 dark:bg-gray-900">
+        {/* Header */}
+        <div className="flex shrink-0 items-center justify-between border-b border-gray-200 px-5 py-4 dark:border-gray-800">
+          <div>
+            <h3 className="text-base font-semibold text-gray-900 dark:text-white">
+              Edit Course
+            </h3>
+
+            <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+              Update course details and cover image.
+            </p>
+          </div>
 
           <Button
             type="button"
             variant="ghost"
             size="icon"
             onClick={close}
-            className="h-auto w-auto text-gray-400 hover:text-gray-600 transition-colors"
+            className="h-8 w-8 rounded-lg text-gray-500 transition-all duration-200 hover:rotate-90 hover:bg-gray-100 hover:text-gray-800 dark:hover:bg-gray-800 dark:hover:text-white"
           >
-            <X size={24} />
+            <X size={18} />
           </Button>
         </div>
 
-        <div className="p-6 max-h-[85vh] overflow-y-auto">
-          <div className="mb-6 text-center">
-            <Label className="block text-sm font-semibold text-gray-700 dark:text-gray-200 mb-2 text-left">
-              Course Cover Image
-            </Label>
+        {/* Form Content */}
+        <div className="hide-scrollbar min-h-0 flex-1 space-y-5 overflow-y-auto p-5 sm:p-6">
+          {/* Course Image */}
+          <div>
+            <Label className={labelClass}>Course Cover Image</Label>
 
             <div
-              onClick={() => fileRef.current?.click()}
-              className="relative group cursor-pointer border-2 border-dashed border-gray-300 rounded-xl overflow-hidden hover:border-blue-500 transition-all"
+              onClick={() => !uploading && fileRef.current?.click()}
+              className={`group relative cursor-pointer overflow-hidden rounded-xl border border-dashed border-gray-300 bg-gray-50 transition-all duration-300 hover:border-blue-500 hover:shadow-sm dark:border-gray-700 dark:bg-gray-800/50 ${
+                uploading ? "pointer-events-none" : ""
+              }`}
             >
               {preview ? (
-                <div className="relative h-40 w-full">
+                <div className="relative h-48 w-full sm:h-56">
                   <img
                     src={preview}
-                    alt="preview"
-                    className="h-full w-full object-cover"
+                    alt="Course preview"
+                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
                   />
 
-                  <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                    <Upload className="text-white" size={32} />
+                  <div className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+                    <div className="flex items-center gap-2 rounded-lg bg-white/20 px-4 py-2.5 text-sm font-medium text-white shadow-lg backdrop-blur-md">
+                      <Upload size={17} />
+                      Change Image
+                    </div>
                   </div>
                 </div>
               ) : (
-                <div className="h-40 flex flex-col items-center justify-center bg-gray-50 text-gray-400">
-                  <ImageIcon size={48} strokeWidth={1} />
-                  <span className="text-sm mt-2">Click to upload image</span>
+                <div className="flex h-48 flex-col items-center justify-center gap-3 text-gray-400 transition-colors duration-300 group-hover:bg-blue-50/50 dark:group-hover:bg-blue-900/10 sm:h-56">
+                  <div className="rounded-full bg-gray-100 p-4 transition-transform duration-300 group-hover:scale-110 dark:bg-gray-800">
+                    <ImageIcon size={30} strokeWidth={1.5} />
+                  </div>
+
+                  <div className="text-center">
+                    <p className="text-sm font-semibold text-gray-700 dark:text-gray-200">
+                      Click to upload image
+                    </p>
+
+                    <p className="mt-1 text-xs text-gray-400">
+                      PNG, JPG or WEBP
+                    </p>
+                  </div>
                 </div>
               )}
 
+              {/* Uploading Overlay */}
               {uploading && (
-                <div className="absolute inset-0 bg-white/80 dark:bg-gray-900/80 flex items-center justify-center">
-                  <div className="w-6 h-6 border-2 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
+                <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-white/85 backdrop-blur-sm animate-in fade-in duration-200 dark:bg-gray-900/85">
+                  <LoaderCircle
+                    size={30}
+                    className="animate-spin text-blue-600"
+                  />
+
+                  <span className="text-sm font-medium text-gray-600 dark:text-gray-300">
+                    Uploading image...
+                  </span>
                 </div>
               )}
             </div>
@@ -164,67 +252,93 @@ const EditCourse = ({ course, close, setCourses }) => {
             />
           </div>
 
-          <div className="space-y-4">
+          {/* Course Title */}
+          <div>
+            <Label className={labelClass}>Course Title</Label>
+
+            <Input
+              name="title"
+              value={formData.title}
+              onChange={handleChange}
+              placeholder="Enter course title"
+              className={inputClass}
+            />
+          </div>
+
+          {/* Course Type and Price */}
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            {/* Type Dropdown */}
+
             <div>
-              <Label className="block text-sm font-semibold text-gray-700 dark:text-gray-200 mb-1">
-                Course Title
-              </Label>
+              <Label className={labelClass}>Course Type</Label>
+
+              <Select
+                value={formData.type}
+                onValueChange={(value) =>
+                  setFormData((prev) => ({
+                    ...prev,
+                    type: value,
+                    ...(value === "Free" ? { price: 0 } : {}),
+                  }))
+                }
+              >
+                <SelectTrigger className="h-10 w-full rounded-lg border-gray-200 bg-white text-sm shadow-sm transition-all duration-200 focus:ring-2 focus:ring-blue-500/20 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100">
+                  <SelectValue placeholder="Select Type" />
+                </SelectTrigger>
+
+                <SelectContent className="z-[130] rounded-lg border border-gray-200 bg-white shadow-xl dark:border-gray-700 dark:bg-gray-900">
+                  <SelectItem value="Free" className="cursor-pointer text-sm">
+                    Free
+                  </SelectItem>
+
+                  <SelectItem value="Paid" className="cursor-pointer text-sm">
+                    Paid
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            {/* Price */}
+            <div>
+              <Label className={labelClass}>Price ($)</Label>
 
               <Input
-                name="title"
-                value={formData.title}
+                type="number"
+                name="price"
+                min="0"
+                value={formData.price}
                 onChange={handleChange}
-                placeholder="Enter course title"
-                className="w-full p-2.5 h-auto border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none transition-all"
+                disabled={formData.type === "Free"}
+                placeholder="Enter price"
+                className={`${inputClass} ${
+                  formData.type === "Free"
+                    ? "cursor-not-allowed bg-gray-100 text-gray-400 dark:bg-gray-800/50"
+                    : ""
+                }`}
               />
             </div>
-
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <Label className="block text-sm font-semibold text-gray-700 dark:text-gray-200 mb-1">
-                  Type
-                </Label>
-
-                <select
-                  name="type"
-                  value={formData.type}
-                  onChange={handleChange}
-                  className="w-full p-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none bg-white dark:bg-gray-900 transition-all"
-                >
-                  <option value="">Select Type</option>
-                  <option value="Free">Free</option>
-                  <option value="Paid">Paid</option>
-                </select>
-              </div>
-
-              <div>
-                <Label className="block text-sm font-semibold text-gray-700 dark:text-gray-200 mb-1">
-                  Price ($)
-                </Label>
-
-                <Input
-                  type="number"
-                  name="price"
-                  value={formData.price}
-                  onChange={handleChange}
-                  disabled={formData.type === "Free"}
-                  className={`w-full p-2.5 h-auto border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none transition-all ${
-                    formData.type === "Free"
-                      ? "bg-gray-100 cursor-not-allowed text-gray-400"
-                      : ""
-                  }`}
-                />
-              </div>
-            </div>
           </div>
+
+          {/* Free Course Info */}
+          {formData.type === "Free" && (
+            <div className="flex items-center gap-2 rounded-lg border border-green-200 bg-green-50 px-3 py-2.5 animate-in fade-in slide-in-from-top-2 duration-200 dark:border-green-900/50 dark:bg-green-900/10">
+              <div className="h-2 w-2 rounded-full bg-green-500" />
+
+              <p className="text-xs font-medium text-green-700 dark:text-green-400">
+                This course is free. Price is automatically set to $0.
+              </p>
+            </div>
+          )}
         </div>
 
-        <div className="p-5 border-t bg-gray-50 dark:bg-gray-800 flex flex-col sm:flex-row justify-end gap-3">
+        {/* Footer */}
+        <div className="flex shrink-0 flex-col-reverse gap-2 border-t border-gray-200 bg-gray-50 px-5 py-4 dark:border-gray-800 dark:bg-gray-900 sm:flex-row sm:justify-end">
           <Button
             type="button"
             variant="outline"
             onClick={close}
-            className="w-full sm:w-auto px-6 py-2.5 h-auto text-gray-600 font-semibold hover:bg-gray-200 rounded-lg transition-colors"
+            disabled={updating}
+            className="h-9 rounded-lg px-5 text-xs font-medium transition-all duration-200"
           >
             Cancel
           </Button>
@@ -233,9 +347,16 @@ const EditCourse = ({ course, close, setCourses }) => {
             type="button"
             onClick={handleUpdate}
             disabled={uploading || updating}
-            className="w-full sm:w-auto px-6 py-2.5 h-auto bg-blue-600 text-white font-bold rounded-lg hover:bg-blue-700 transition-all shadow-lg shadow-blue-200 disabled:bg-blue-400"
+            className="h-9 rounded-lg bg-blue-600 px-5 text-xs font-semibold text-white shadow-sm transition-all duration-200 hover:bg-blue-700 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {updating ? "Updating..." : "Update Course"}
+            {updating ? (
+              <>
+                <LoaderCircle size={15} className="mr-2 animate-spin" />
+                Updating...
+              </>
+            ) : (
+              "Update Course"
+            )}
           </Button>
         </div>
       </div>

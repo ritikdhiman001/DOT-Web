@@ -1,189 +1,200 @@
-import React, { useEffect, useState } from "react";
-import {
-  LoaderCircle,
-  Users,
-  BookOpen,
-  FileText,
-  TrendingUp,
-  ArrowRight,
-  PlusCircle,
-} from "lucide-react";
-import { useNavigate, Link } from "react-router-dom";
+import React, { useCallback, useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { Users, BookOpen, FileText, CreditCard, RotateCw } from "lucide-react";
 
 import adminApi from "@/utils/adminAxios";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+
+const STATS = [
+  { key: "totalUsers", label: "Users", path: "/admin/users", icon: Users },
+  {
+    key: "totalCourses",
+    label: "Courses",
+    path: "/admin/courses",
+    icon: BookOpen,
+  },
+  { key: "totalBlogs", label: "Blogs", path: "/admin/blogs", icon: FileText },
+];
+
+const money = (n) =>
+  new Intl.NumberFormat("en-IN", {
+    style: "currency",
+    currency: "INR",
+    maximumFractionDigits: 0,
+  }).format(n);
+
+const day = (d) =>
+  new Date(d).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+
+const RecentList = ({ title, path, rows, loading }) => (
+  <Card className="gap-0 border-gray-200 bg-white py-0 shadow-sm dark:border-gray-800 dark:bg-gray-900">
+    <div className="flex items-center justify-between border-b border-gray-200 px-3 py-2 dark:border-gray-800">
+      <h2 className="text-sm font-semibold">{title}</h2>
+      <Link
+        to={path}
+        className="text-xs font-medium text-blue-600 hover:underline dark:text-blue-400"
+      >
+        View all
+      </Link>
+    </div>
+    {loading ? (
+      <Skeleton className="m-3 h-28" />
+    ) : !rows?.length ? (
+      <p className="p-3 text-sm text-gray-500">
+        {rows ? "Nothing here yet." : "Not available."}
+      </p>
+    ) : (
+      <ul className="divide-y divide-gray-100 dark:divide-gray-800">
+        {rows.map((row) => (
+          <li
+            key={row.id}
+            className="flex items-center justify-between gap-3 px-3 py-2"
+          >
+            <span className="min-w-0">
+              <span className="block truncate text-sm font-medium">
+                {row.name}
+              </span>
+              <span className="block truncate text-xs text-gray-500 dark:text-gray-400">
+                {row.detail}
+              </span>
+            </span>
+            <span className="shrink-0 text-right text-sm tabular-nums">
+              {row.value}
+            </span>
+          </li>
+        ))}
+      </ul>
+    )}
+  </Card>
+);
+
+const focusRing =
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500";
+
+const surface =
+  "border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900";
 
 const Dashboard = () => {
   const navigate = useNavigate();
-
-  const [stats, setStats] = useState({
-    totalUsers: 0,
-    totalCourses: 0,
-    totalBlogs: 0,
-  });
-
+  const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
 
-  useEffect(() => {
-    const fetchStats = async () => {
-      try {
-        const res = await adminApi.get("/api/admin/dashboard-stats");
-
-        setStats(res.data.data);
-      } catch (error) {
-        console.error(
-          "Dashboard stats error:",
-          error.response?.data || error.message,
-        );
-
-        if (error.response?.status === 401 || error.response?.status === 403) {
-          navigate("/admin/login", { replace: true });
-        }
-      } finally {
-        setLoading(false);
+  const fetchStats = useCallback(async () => {
+    setLoading(true);
+    setError(false);
+    try {
+      const res = await adminApi.get("/api/admin/dashboard-stats");
+      const data = res.data?.data;
+      if (!data) throw new Error("Stats missing from response");
+      setStats(data);
+    } catch (err) {
+      console.error(
+        "Dashboard stats error:",
+        err.response?.data || err.message,
+      );
+      if ([401, 403].includes(err.response?.status)) {
+        navigate("/admin/login", { replace: true });
+        return;
       }
-    };
-
-    fetchStats();
+      setError(true);
+    } finally {
+      setLoading(false);
+    }
   }, [navigate]);
 
-  if (loading)
-    return (
-      <div className="flex h-[70vh] flex-col justify-center items-center gap-4 bg-white dark:bg-gray-900">
-        <LoaderCircle size={60} className="animate-spin text-blue-600" />
-      </div>
-    );
+  useEffect(() => {
+    fetchStats();
+  }, [fetchStats]);
 
-  const cardData = [
+  const tiles = [
+    ...STATS.map((t) => ({
+      ...t,
+      value: stats?.[t.key]?.toLocaleString("en-IN"),
+    })),
     {
-      title: "Total Users",
-      value: stats.totalUsers,
-      icon: <Users size={24} />,
-      color: "text-blue-600 dark:text-blue-400",
-      bg: "bg-blue-50 dark:bg-blue-950/40",
-      link: "/admin/users",
-    },
-    {
-      title: "Total Courses",
-      value: stats.totalCourses,
-      icon: <BookOpen size={24} />,
-      color: "text-green-600 dark:text-green-400",
-      bg: "bg-green-50 dark:bg-green-950/40",
-      link: "/admin/courses",
-    },
-    {
-      title: "Total Blogs",
-      value: stats.totalBlogs,
-      icon: <FileText size={24} />,
-      color: "text-purple-600 dark:text-purple-400",
-      bg: "bg-purple-50 dark:bg-purple-950/40",
-      link: "/admin/blogs",
+      key: "revenue",
+      label: "Revenue",
+      path: "/admin/payments",
+      icon: CreditCard,
+      value:
+        stats?.totalRevenue != null ? money(stats.totalRevenue) : undefined,
     },
   ];
+  tiles[0].note =
+    stats?.newUsers != null ? `${stats.newUsers} new in last 30 days` : null;
+
+  const users = stats?.recentUsers?.map((u) => ({
+    id: u._id,
+    name: u.name,
+    detail: u.email,
+    value: day(u.createdAt),
+  }));
+
+  const payments = stats?.recentPayments?.map((p) => ({
+    id: p._id,
+    name: p.user?.name ?? "Deleted user",
+    detail: `${p.course?.title ?? "Deleted course"} · ${day(p.createdAt)}`,
+    value: money(p.amount),
+  }));
 
   return (
-    <div className="p-4 md:p-8 bg-white dark:bg-gray-900 transition-colors duration-300">
-      {/* Header */}
-      <header className="mb-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <h2 className="text-3xl md:text-4xl font-black text-gray-900 dark:text-white tracking-tight">
-            Overview
-          </h2>
-
-          <p className="text-gray-500 dark:text-gray-400 mt-2 font-medium">
-            Welcome back,{" "}
-            <span className="text-blue-600 dark:text-blue-400">Admin</span>.
-            Here's your fleet's status.
-          </p>
+    <div className="w-full min-w-0 space-y-3">
+      {error && (
+        <div
+          role="alert"
+          className="flex items-center justify-between gap-3 rounded-lg border border-red-300 p-3 text-sm text-red-700 dark:border-red-900 dark:text-red-300"
+        >
+          <span>Couldn’t load the dashboard.</span>
+          <Button size="sm" variant="outline" onClick={fetchStats}>
+            <RotateCw size={14} /> Try again
+          </Button>
         </div>
+      )}
 
-        <div className="text-sm font-bold text-gray-400 dark:text-gray-300 bg-gray-100 dark:bg-gray-800 px-4 py-2 rounded-full hidden md:block">
-          {new Date().toLocaleDateString("en-US", {
-            month: "long",
-            day: "numeric",
-            year: "numeric",
-          })}
-        </div>
-      </header>
-
-      {/* Statistics Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
-        {cardData.map((item, idx) => (
+      <section
+        aria-label="Platform totals"
+        className="grid grid-cols-2 gap-3 xl:grid-cols-4"
+      >
+        {tiles.map(({ key, label, path, icon: Icon, value, note }) => (
           <Link
-            to={item.link}
-            key={idx}
-            className="group relative bg-white dark:bg-gray-800 p-8 rounded-3xl border border-gray-200 dark:border-gray-700 shadow-sm hover:shadow-2xl hover:-translate-y-2 transition-all duration-300 overflow-hidden"
+            key={key}
+            to={path}
+            className={`min-w-0 rounded-lg border p-3 shadow-sm hover:border-blue-400 ${surface} ${focusRing}`}
           >
-            <div
-              className={`absolute -right-4 -top-4 w-24 h-24 ${item.bg} rounded-full opacity-20 group-hover:scale-150 transition-transform duration-500`}
-            />
-
-            <div className="flex justify-between items-start relative z-10">
-              <div
-                className={`${item.bg} ${item.color} p-4 rounded-2xl shadow-inner`}
-              >
-                {item.icon}
-              </div>
-
-              <TrendingUp
-                size={22}
-                className="text-gray-200 dark:text-gray-600 group-hover:text-green-500 transition-colors"
-              />
-            </div>
-
-            <div className="mt-6 relative z-10">
-              <p className="text-xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest">
-                {item.title}
-              </p>
-
-              <h3 className="text-5xl font-black text-gray-900 dark:text-white mt-2 tracking-tighter">
-                {item.value.toLocaleString()}
-              </h3>
-            </div>
-
-            <div className="mt-8 flex items-center text-sm font-bold text-blue-600 dark:text-blue-400 group-hover:translate-x-2 transition-transform duration-300">
-              Explore <ArrowRight size={18} className="ml-2" />
-            </div>
+            <span className="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
+              <Icon size={15} /> {label}
+            </span>
+            {loading ? (
+              <Skeleton className="mt-1 h-8 w-20" />
+            ) : (
+              <span className="mt-1 block truncate text-2xl font-semibold tabular-nums">
+                {value ?? "—"}
+              </span>
+            )}
+            {note && (
+              <span className="block text-xs text-gray-500">{note}</span>
+            )}
           </Link>
         ))}
-      </div>
+      </section>
 
-      {/* Quick Management */}
-      <div className="bg-gray-900 dark:bg-gray-950 rounded-[2.5rem] p-8 md:p-10 text-white shadow-2xl relative overflow-hidden border border-gray-800 dark:border-gray-700">
-        <div className="absolute top-0 right-0 w-64 h-64 bg-blue-600 rounded-full blur-[120px] opacity-20 pointer-events-none" />
-
-        <div className="flex items-center gap-3 mb-8">
-          <PlusCircle className="text-blue-400" size={28} />
-
-          <h3 className="text-2xl font-black tracking-tight">
-            Quick Management
-          </h3>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 relative z-10">
-          {[
-            {
-              label: "Add Course",
-              path: "/admin/courses",
-            },
-            {
-              label: "Write Blog",
-              path: "/admin/blogs",
-            },
-            {
-              label: "Manage Users",
-              path: "/admin/users",
-            },
-          ].map((action, i) => (
-            <button
-              key={i}
-              onClick={() => navigate(action.path)}
-              className="bg-white/10 hover:bg-white/20 text-white py-5 px-6 rounded-2xl text-center font-bold text-sm transition-all active:scale-95 border border-white/10"
-            >
-              {action.label}
-            </button>
-          ))}
-        </div>
-      </div>
+      <section className="grid gap-3 xl:grid-cols-2">
+        <RecentList
+          title="Recent payments"
+          path="/admin/payments"
+          rows={payments}
+          loading={loading}
+        />
+        <RecentList
+          title="New users"
+          path="/admin/users"
+          rows={users}
+          loading={loading}
+        />
+      </section>
     </div>
   );
 };
