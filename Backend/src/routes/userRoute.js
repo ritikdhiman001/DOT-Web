@@ -30,6 +30,7 @@ import {
 } from "../controller/admin/blogController.js";
 import { getOrder } from "../controller/admin/orderController.js";
 import { getAllPayments } from "../controller/admin/paymentController.js";
+import dotRoutes from "./dotRoutes.js";
 
 const routes = express.Router();
 
@@ -38,6 +39,7 @@ routes.post("/register", registerUser);
 routes.post("/login", loginUser);
 routes.post("/contact", verifyToken, contactUser);
 routes.get("/courses", getCourse);
+routes.use("/dot", dotRoutes);
 
 // ================= ADMIN =================
 routes.post("/admin/login", adminlogin);
@@ -71,7 +73,6 @@ routes.delete("/admin/deleteBlog/:id", adminTokenVerify, deleteBlog);
 // Public APIs
 routes.get("/blogs", getPublishedBlogs);
 routes.get("/blogs/:id", getSingleBlog);
-
 
 // ================= ORDERS =================
 routes.get("/order/course", verifyToken, getOrder);
